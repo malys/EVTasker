@@ -61,6 +61,24 @@ object PlaceStore {
         prefs(context).edit().remove(name).apply()
     }
 
+    /** EVTasker's own places only, the ones this app can rename or remove. */
+    fun own(context: Context): List<Place> = all(context).filterNot { it.shared }
+
+    /**
+     * Gives the place [from] the name [to], same point. False when [to] is blank, [from] is not
+     * one of this app's places, or another of them already has [to].
+     */
+    fun rename(context: Context, from: String, to: String): Boolean {
+        val name = to.trim()
+        if (name.isEmpty()) return false
+        if (name == from) return true
+        val prefs = prefs(context)
+        val point = prefs.getString(from, null) ?: return false
+        if (prefs.contains(name)) return false
+        prefs.edit().remove(from).putString(name, point).apply()
+        return true
+    }
+
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 }

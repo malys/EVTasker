@@ -407,4 +407,12 @@
     <string name="diag_surface_running">Leyendo todos los valores del fabricante…</string>
     <string name="diag_surface_before_done">Antes: %1$d valores leídos. Cambie el ajuste, espere 2 s y capture después.</string>
     <string name="diag_surface_after_done">Después: %1$d valores leídos, %2$d cambiados. Exporte para conservar la lista.</string>
+    <string name="config_section_places">Lugares guardados</string>
+    <string name="config_places">Gestionar lugares guardados (%1$d)</string>
+    <string name="config_places_explain">Renombra o elimina los lugares guardados aquí. Los destinos de EVChargePilot también aparecen en las listas; se gestionan en EVChargePilot. Una regla guarda su propio punto: eliminar un lugar no rompe ninguna regla.</string>
+    <string name="config_places_empty">Aún no hay lugares guardados en EVTasker.</string>
+    <string name="config_place_rename">Renombrar</string>
+    <string name="config_place_remove">Eliminar</string>
+    <string name="config_place_rename_refused">No renombrado: el nombre está vacío o ya lo tiene otro lugar.</string>
+    <string name="config_place_remove_confirm">¿Eliminar %1$s?</string>
 </resources>

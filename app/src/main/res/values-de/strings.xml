@@ -407,4 +407,12 @@
     <string name="diag_surface_running">Alle Herstellerwerte werden gelesen…</string>
     <string name="diag_surface_before_done">Vorher: %1$d Werte gelesen. Einstellung ändern, 2 s warten, dann nachher erfassen.</string>
     <string name="diag_surface_after_done">Nachher: %1$d Werte gelesen, %2$d geändert. Exportieren, um die Liste zu behalten.</string>
+    <string name="config_section_places">Gespeicherte Orte</string>
+    <string name="config_places">Gespeicherte Orte verwalten (%1$d)</string>
+    <string name="config_places_explain">Hier gespeicherte Orte umbenennen oder entfernen. Die Ziele von EVChargePilot stehen ebenfalls in den Listen; sie werden in EVChargePilot verwaltet. Eine Regel behält ihren eigenen Punkt: Das Entfernen eines Orts bricht keine Regel.</string>
+    <string name="config_places_empty">Noch kein Ort in EVTasker gespeichert.</string>
+    <string name="config_place_rename">Umbenennen</string>
+    <string name="config_place_remove">Entfernen</string>
+    <string name="config_place_rename_refused">Nicht umbenannt: Der Name ist leer oder schon vergeben.</string>
+    <string name="config_place_remove_confirm">%1$s entfernen?</string>
 </resources>

@@ -61,4 +61,17 @@ class PlaceStoreTest {
 
         assertTrue(PlaceStore.all(context).isEmpty())
     }
+
+    @Test fun `a renamed place keeps its point, and a taken name is refused`() {
+        PlaceStore.save(context, "Maison", "48.8,2.3")
+        PlaceStore.save(context, "Bureau", "43.5,1.5")
+
+        assertTrue(PlaceStore.rename(context, "Maison", "Domicile"))
+        assertEquals(PlaceStore.Place("Domicile", "48.8,2.3"), PlaceStore.own(context).first { it.name == "Domicile" })
+        assertFalse(PlaceStore.rename(context, "Domicile", "Bureau"))
+        assertFalse(PlaceStore.rename(context, "Absent", "X"))
+
+        PlaceStore.remove(context, "Bureau")
+        assertEquals(listOf("Domicile"), PlaceStore.own(context).map { it.name })
+    }
 }
