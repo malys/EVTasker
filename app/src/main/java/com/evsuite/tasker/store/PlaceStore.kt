@@ -18,16 +18,30 @@ object PlaceStore {
 
     private const val PREFS = "ev_tasker_places"
 
-    /** One saved place. [point] is "latitude,longitude", the same form the rules store. */
-    data class Place(val name: String, val point: String)
+    /**
+     * One saved place. [point] is "latitude,longitude", the same form the rules store.
+     * [shared] marks a destination EVChargePilot saved: listed here, managed there.
+     */
+    data class Place(val name: String, val point: String, val shared: Boolean = false)
 
-    /** Every saved place, by name, case-insensitively ordered so the list reads alphabetically. */
-    fun all(context: Context): List<Place> =
-        prefs(context).all
+    /**
+     * Every saved place, by name, case-insensitively ordered so the list reads alphabetically,
+     * then EVChargePilot's destinations in the driver's order there. A name both apps use is
+     * this app's own place: the shared one is left out rather than shown twice.
+     */
+    fun all(context: Context): List<Place> {
+        val own = prefs(context).all
             .mapNotNull { (name, value) ->
                 (value as? String)?.takeIf { it.isNotBlank() }?.let { Place(name, it) }
             }
             .sortedBy { it.name.lowercase() }
+        return merged(own, ChargePilotFavorites.read(context))
+    }
+
+    internal fun merged(own: List<Place>, shared: List<Place>): List<Place> {
+        val taken = own.mapTo(HashSet()) { it.name.lowercase() }
+        return own + shared.filter { taken.add(it.name.lowercase()) }
+    }
 
     /**
      * Saves [point] under [name], replacing any place of that name.
