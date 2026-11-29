@@ -371,6 +371,13 @@ object RuleCycle {
         (BtTracker.snapshot(context) + BtDevices.activeHandsFree(context).orEmpty() +
             BtOnboard.onboard(context).orEmpty()).mapTo(mutableSetOf()) { it.uppercase() }
 
+    /** No phone [rules] name is linked, or no device at all when they name none. */
+    private fun phoneAbsent(context: Context, rules: Collection<Rule>): Boolean =
+        phoneAbsent(rules.flatMap(::phonePriority), linkedPhones(context))
+
+    internal fun phoneAbsent(named: List<String>, linked: Set<String>): Boolean =
+        if (named.isEmpty()) linked.isEmpty() else named.none { it in linked }
+
     private fun missing(context: Context, input: Input, trigger: String, rules: Collection<Rule>): Boolean {
         val booting = SystemClock.elapsedRealtime() < BOOT_WINDOW_MS
         return when (input) {
@@ -378,11 +385,7 @@ object RuleCycle {
             // At ignition only: a phone missing at P or at a button press is simply not there.
             // CP-100: a rule naming phones waits for one of them, not for any device at all — a
             // watch or the other driver's phone linking first used to end the wait.
-            Input.BLUETOOTH -> booting && trigger == RuleTrigger.IGNITION_ON.name && run {
-                val named = rules.flatMap(::phonePriority)
-                val linked = linkedPhones(context)
-                if (named.isEmpty()) linked.isEmpty() else named.none { it in linked }
-            }
+            Input.BLUETOOTH -> booting && trigger == RuleTrigger.IGNITION_ON.name && phoneAbsent(context, rules)
             Input.PHONE_PRIORITY -> booting && trigger == RuleTrigger.IGNITION_ON.name && run {
                 val linked = linkedPhones(context)
                 rules.any { higherPhoneMissing(phonePriority(it), linked) }
@@ -430,9 +433,44 @@ object RuleCycle {
                 val still = inputs.filter { missing(context, it, trigger, heldRules) }
                 AppLogger.i(TAG, "after ${waitedS} s, ${if (still.isEmpty()) "inputs ready" else "still missing ${still.joinToString()}"} — running held $trigger rules")
                 run(context, trigger, eventReadings, waited = ruleIds)
+                if (Input.BLUETOOTH in still) {
+                    // Free the key first: a fresh ignition must not be "repeat dropped" behind this.
+                    waiting.remove(key)
+                    rerunOnLateLink(context, trigger, eventReadings, heldRules, ignition, start)
+                }
             } finally {
                 waiting.remove(key)
             }
         }
     }
+
+    /**
+     * The phone linked after the Bluetooth wait gave up: on 2026-11-29 it took 6 min after boot,
+     * and Profil had already run its "else". The held rules that read Bluetooth run once more when
+     * a phone they name links, within [LATE_LINK_MS] of the wait's start and the same ignition.
+     * Writes still pass the standstill gate, which defers them to the next stop when moving.
+     */
+    private fun rerunOnLateLink(
+        context: Context,
+        trigger: String,
+        eventReadings: Map<String, Any>,
+        heldRules: List<Rule>,
+        ignition: Int,
+        start: Long,
+    ) {
+        val btRules = heldRules.filter { Input.BLUETOOTH in inputsRead(it) }
+        if (btRules.isEmpty()) return
+        while (SystemClock.elapsedRealtime() - start < LATE_LINK_MS) {
+            Thread.sleep(INPUT_POLL_MS)
+            if (EVHardware.getCurrentIgnitionState() != ignition) return
+            if (phoneAbsent(context, btRules)) continue
+            val waitedS = (SystemClock.elapsedRealtime() - start) / 1000
+            AppLogger.i(TAG, "phone linked ${waitedS} s after ignition — running ${btRules.size} held $trigger rule(s) again")
+            run(context, trigger, eventReadings, waited = btRules.map { it.id }.toSet())
+            return
+        }
+        AppLogger.i(TAG, "no phone linked within ${LATE_LINK_MS / 60_000} min — held $trigger rules stay on their first result")
+    }
+
+    private const val LATE_LINK_MS = 10 * 60_000L
 }

@@ -121,4 +121,13 @@ class RuleCycleClockTest {
         assertFalse(RuleCycle.higherPhoneMissing(ranking, setOf(cris, syl)))
         assertFalse(RuleCycle.higherPhoneMissing(ranking, emptySet()))
     }
+
+    @Test fun `a late phone ends the wait only when the rule names it`() {
+        val named = listOf("88:46:04:6F:D1:6A", "A4:E2:87:CF:72:3B")
+        assertTrue(RuleCycle.phoneAbsent(named, emptySet()))
+        assertTrue(RuleCycle.phoneAbsent(named, setOf("00:11:22:33:44:55")))
+        assertFalse(RuleCycle.phoneAbsent(named, setOf("A4:E2:87:CF:72:3B")))
+        // A rule naming no phone waits for any device.
+        assertFalse(RuleCycle.phoneAbsent(emptyList(), setOf("00:11:22:33:44:55")))
+    }
 }
