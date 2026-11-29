@@ -127,6 +127,9 @@
         <package android:name="com.evsuite.profile.offline" />
         <package android:name="com.evsuite.profile.unstable" />
         <package android:name="com.evsuite.profile.offline.unstable" />
+        <!-- EVChargePilot's saved destinations (ChargePilotFavorites), either channel. -->
+        <package android:name="com.evsuite.chargepilot" />
+        <package android:name="com.evsuite.chargepilot.unstable" />
         <!-- API 30+: without this the TTS engine is invisible and the "speak" action
              would report "no speech engine" on a car that has one installed. -->
         <intent>
