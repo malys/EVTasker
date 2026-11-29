@@ -6,6 +6,22 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [2.23.0] - 2026-11-29
+
+### Fixed
+
+- **A phone that links late still picks its driver.** When the phone links after the 45 s
+  Bluetooth wait (6 min after boot on 2026-11-29), the rules that read Bluetooth run once more
+  as soon as a phone they name links, within 10 min and the same ignition. Profil no longer
+  stays on its "else".
+
+### Added
+
+- **One-tap USB export.** The Diagnostic and Console exports go straight to the USB stick (its
+  root, else this app's folder on it); the folder browser only opens when no stick takes the file.
+- **Bluetooth link log.** Every link change (ACL, hands-free, audio) is logged with its time since
+  boot, the address cut to its maker half.
+
 ## [2.22.0] - 2026-11-27
 
 ### Changed
