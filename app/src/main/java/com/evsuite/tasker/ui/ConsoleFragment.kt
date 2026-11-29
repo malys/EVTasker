@@ -81,7 +81,7 @@ class ConsoleFragment : Fragment() {
      * rarely enough without knowing what the car could do at the time.
      */
     private fun export() {
-        StorageBrowserDialog.pickFolder(requireContext(), R.string.rules_export_pick) { dir ->
+        StorageBrowserDialog.stickOrPickFolder(requireContext(), R.string.rules_export_pick) { dir ->
             val appCtx = requireContext().applicationContext
             // The probe binds to EVProfile and reads system properties: never on the main thread.
             thread(name = "mg4-tasker-log-export") {

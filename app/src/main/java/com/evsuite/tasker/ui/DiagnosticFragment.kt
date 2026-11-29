@@ -309,7 +309,7 @@ class DiagnosticFragment : Fragment() {
 
     private fun export() {
         val shown = report ?: return
-        StorageBrowserDialog.pickFolder(requireContext(), R.string.rules_export_pick) { dir ->
+        StorageBrowserDialog.stickOrPickFolder(requireContext(), R.string.rules_export_pick) { dir ->
             val appCtx = requireContext().applicationContext
             // Rules, history and the log are all read while building the file: keep the
             // whole thing off the main thread.

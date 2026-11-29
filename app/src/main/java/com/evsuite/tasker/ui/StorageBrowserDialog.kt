@@ -38,6 +38,20 @@ class StorageBrowserDialog private constructor(
             @StringRes titleRes: Int,
             onPicked: (File) -> Unit
         ) = StorageBrowserDialog(context, null, titleRes, onPicked).start()
+
+        /**
+         * As MG4Link: straight to the USB stick when one takes the file (its root, else this
+         * app's folder on it), with no browsing; the browser only when no stick does.
+         */
+        fun stickOrPickFolder(
+            context: Context,
+            @StringRes titleRes: Int,
+            onPicked: (File) -> Unit
+        ) {
+            val stick = StorageBrowser.roots(context).firstOrNull { it.removable }?.dir
+                ?.takeIf { StorageBrowser.writableTarget(context, it) != null }
+            if (stick != null) onPicked(stick) else pickFolder(context, titleRes, onPicked)
+        }
     }
 
     private val roots = StorageBrowser.roots(context)
