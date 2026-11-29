@@ -424,4 +424,12 @@
     <string name="diag_surface_running">Lecture de toutes les valeurs constructeur…</string>
     <string name="diag_surface_before_done">Avant : %1$d valeurs lues. Changez le réglage, attendez 2 s, puis capturez après.</string>
     <string name="diag_surface_after_done">Après : %1$d valeurs lues, %2$d modifiées. Exportez pour garder la liste.</string>
+    <string name="config_section_places">Lieux enregistrés</string>
+    <string name="config_places">Gérer les lieux enregistrés (%1$d)</string>
+    <string name="config_places_explain">Renommez ou supprimez les lieux enregistrés ici. Les destinations d\'EVChargePilot sont aussi proposées dans les listes ; elles se gèrent dans EVChargePilot. Une règle garde son propre point : supprimer un lieu ne casse aucune règle.</string>
+    <string name="config_places_empty">Aucun lieu enregistré dans EVTasker pour l\'instant.</string>
+    <string name="config_place_rename">Renommer</string>
+    <string name="config_place_remove">Supprimer</string>
+    <string name="config_place_rename_refused">Non renommé : le nom est vide ou déjà pris par un autre lieu.</string>
+    <string name="config_place_remove_confirm">Supprimer %1$s ?</string>
 </resources>

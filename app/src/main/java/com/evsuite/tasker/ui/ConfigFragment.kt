@@ -57,6 +57,8 @@ class ConfigFragment : Fragment() {
 
         renderWeatherFallback()
         binding.weatherFallbackButton.setOnClickListener { pickWeatherFallback() }
+        renderPlaces()
+        binding.placesButton.setOnClickListener { managePlaces() }
 
         binding.exportButton.setOnClickListener { exportRules() }
         binding.importButton.setOnClickListener { importRules() }
@@ -112,6 +114,77 @@ class ConfigFragment : Fragment() {
     }
 
     // ---------- Weather fallback ----------
+
+    private fun renderPlaces() {
+        binding.placesButton.text = getString(R.string.config_places, PlaceStore.own(requireContext()).size)
+    }
+
+    /**
+     * EVTasker's own places, each to rename or remove. EVChargePilot's destinations are listed in
+     * the pickers too but are managed there, so they are not offered here. A rule keeps the point
+     * it was given, so removing a place breaks no rule.
+     */
+    private fun managePlaces() {
+        val places = PlaceStore.own(requireContext())
+        if (places.isEmpty()) {
+            toastLong(getString(R.string.config_places_empty))
+            return
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.config_section_places)
+            .setItems(places.map { it.name }.toTypedArray()) { _, which -> placeActions(places[which]) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun placeActions(place: PlaceStore.Place) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(place.name)
+            .setItems(arrayOf(getString(R.string.config_place_rename), getString(R.string.config_place_remove))) { _, which ->
+                if (which == 0) renamePlace(place) else removePlace(place)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun renamePlace(place: PlaceStore.Place) {
+        val input = com.google.android.material.textfield.TextInputEditText(requireContext()).apply {
+            setSingleLine()
+            setText(place.name)
+            setSelection(place.name.length)
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.config_place_rename)
+            .setView(input)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val to = input.text?.toString()?.trim().orEmpty()
+                if (PlaceStore.rename(requireContext(), place.name, to)) {
+                    // The weather fallback is kept by name: it follows the rename.
+                    if (AppState.weatherFallbackPlace(requireContext()) == place.name) {
+                        AppState.setWeatherFallbackPlace(requireContext(), to)
+                    }
+                } else {
+                    toastLong(getString(R.string.config_place_rename_refused))
+                }
+                renderPlaces()
+                renderWeatherFallback()
+            }
+            .show()
+    }
+
+    /** Asked first: a place was saved at the wheel once and cannot be typed back. */
+    private fun removePlace(place: PlaceStore.Place) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setMessage(getString(R.string.config_place_remove_confirm, place.name))
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.config_place_remove) { _, _ ->
+                PlaceStore.remove(requireContext(), place.name)
+                renderPlaces()
+                renderWeatherFallback()
+            }
+            .show()
+    }
 
     private fun renderWeatherFallback() {
         val name = AppState.weatherFallbackPlace(requireContext())

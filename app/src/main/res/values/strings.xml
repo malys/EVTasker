@@ -428,4 +428,12 @@
     <string name="diag_surface_running">Reading every vendor value…</string>
     <string name="diag_surface_before_done">Before: %1$d values read. Change the setting, wait 2 s, then capture after.</string>
     <string name="diag_surface_after_done">After: %1$d values read, %2$d changed. Export to keep the list.</string>
+    <string name="config_section_places">Saved places</string>
+    <string name="config_places">Manage saved places (%1$d)</string>
+    <string name="config_places_explain">Rename or remove the places saved here. EVChargePilot\'s destinations are also offered in the pickers; manage them in EVChargePilot. A rule keeps its own point, so removing a place breaks no rule.</string>
+    <string name="config_places_empty">No place saved in EVTasker yet.</string>
+    <string name="config_place_rename">Rename</string>
+    <string name="config_place_remove">Remove</string>
+    <string name="config_place_rename_refused">Not renamed: the name is empty or another place has it.</string>
+    <string name="config_place_remove_confirm">Remove %1$s?</string>
 </resources>
