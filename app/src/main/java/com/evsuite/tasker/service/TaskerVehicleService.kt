@@ -2,6 +2,7 @@ package com.evsuite.tasker.service
 
 import android.app.Service
 import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothProfile
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -9,6 +10,7 @@ import android.content.IntentFilter
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
+import android.os.SystemClock
 import android.os.IBinder
 import androidx.core.content.ContextCompat
 import com.evsuite.hardware.AppLogger
@@ -49,6 +51,14 @@ class TaskerVehicleService : Service() {
 
     companion object {
         private const val TAG = "EVTasker.Vehicle"
+        private const val TAG_BT = "EVTasker.Bt"
+        // Hidden from the SDK: the head unit's own roles (HEADSET_CLIENT, A2DP_SINK), as BtDevices reads.
+        private const val ACTION_HFP_CLIENT_STATE = "android.bluetooth.headsetclient.profile.action.CONNECTION_STATE_CHANGED"
+        private const val ACTION_A2DP_SINK_STATE = "android.bluetooth.a2dp-sink.profile.action.CONNECTION_STATE_CHANGED"
+
+        /** The maker's half stays, enough to tell two phones apart in a bundle; the rest goes. */
+        internal fun maskMac(mac: String): String =
+            mac.split(':').let { if (it.size == 6) it.take(3).joinToString(":") + ":XX:XX:XX" else "?" }
         /**
          * How often the moving car is asked which phones are still with it.
          *
@@ -354,13 +364,27 @@ class TaskerVehicleService : Service() {
                     BluetoothDevice.ACTION_ACL_CONNECTED -> BtTracker.add(mac)
                     BluetoothDevice.ACTION_ACL_DISCONNECTED -> BtTracker.remove(mac)
                 }
+                // As MG4Link's BluetoothLinkWatch: every link change, timed from boot, so a bundle
+                // shows when the phone really came (6 min after boot on 2026-11-29).
+                AppLogger.i(TAG_BT, "link ${linkName(intent)} ${maskMac(mac)} at boot + ${SystemClock.elapsedRealtime() / 1000} s")
             }
         }
         val filter = IntentFilter().apply {
             addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
             addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
+            addAction(ACTION_HFP_CLIENT_STATE)
+            addAction(ACTION_A2DP_SINK_STATE)
         }
         ContextCompat.registerReceiver(this, btReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+    }
+
+    /** "acl up", "hfp-client 2" (BluetoothProfile.STATE_*), and so on. */
+    private fun linkName(intent: Intent): String = when (intent.action) {
+        BluetoothDevice.ACTION_ACL_CONNECTED -> "acl up"
+        BluetoothDevice.ACTION_ACL_DISCONNECTED -> "acl down"
+        ACTION_HFP_CLIENT_STATE -> "hfp-client ${intent.getIntExtra(BluetoothProfile.EXTRA_STATE, -1)}"
+        ACTION_A2DP_SINK_STATE -> "a2dp-sink ${intent.getIntExtra(BluetoothProfile.EXTRA_STATE, -1)}"
+        else -> intent.action.orEmpty()
     }
 
     /** A single press waiting to see whether a second one follows, per button. */
