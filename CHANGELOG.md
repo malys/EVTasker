@@ -6,6 +6,13 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [2.25.0] - 2026-11-29
+
+### Added
+
+- **Manage saved places.** Settings → *Saved places*: rename or remove each place saved in
+  EVTasker, after a confirmation. Rules keep their own point, so a removal breaks none.
+
 ## [2.24.0] - 2026-11-29
 
 ### Added
