@@ -6,6 +6,15 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [2.24.0] - 2026-11-29
+
+### Added
+
+- **EVChargePilot's destinations are places here.** The place list (location condition,
+  navigation action, weather fallback) offers EVChargePilot's saved destinations after
+  EVTasker's own, read-only: they are managed in EVChargePilot. Picked as a destination, a
+  place is a point, so the car's guidance takes the route instead of only showing the map.
+
 ## [2.23.0] - 2026-11-29
 
 ### Fixed
