@@ -6,6 +6,13 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [2.25.1] - 2026-12-05
+
+### Fixed
+
+- **Sharp launcher icon.** The icon was a 72px bitmap blown up by the launcher on the head
+  unit (density 1.0); it is now drawn at 288px.
+
 ## [2.25.0] - 2026-11-29
 
 ### Added
