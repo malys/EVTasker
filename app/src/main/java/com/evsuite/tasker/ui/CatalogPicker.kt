@@ -150,6 +150,8 @@ object CatalogPicker {
         ActionType.SPEAK_TEXT -> SpeechEngines.any(context)
         ActionType.NAVIGATE_TO -> MapApps.isAvailable(context)
         ActionType.SHOW_NOTIFICATION -> true
+        ActionType.SET_360_OEM_EXCLUSIVE ->
+            runCatching { context.packageManager.getPackageInfo("com.drivehub.kamera", 0) }.isSuccess
         else -> null
     }
 

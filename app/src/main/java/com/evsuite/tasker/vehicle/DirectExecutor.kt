@@ -119,6 +119,7 @@ class DirectExecutor(
         ActionType.SET_BLUETOOTH     -> setBluetooth(action)
         ActionType.SET_WIFI          -> setWifi(action)
         ActionType.SET_DRIVER        -> setDriver(action)
+        ActionType.SET_360_OEM_EXCLUSIVE -> set360OemExclusive(action)
         ActionType.TUNE_RADIO        -> tuneRadio(action)
         ActionType.RADIO_PLAY_PAUSE  -> radioPlayPause(action)
         ActionType.CALL_NUMBER,
@@ -250,6 +251,7 @@ class DirectExecutor(
             ActionType.SHOW_NOTIFICATION,
             ActionType.SPEAK_TEXT,
             ActionType.NAVIGATE_TO,
+            ActionType.SET_360_OEM_EXCLUSIVE,
             ActionType.WEBHOOK,
             ActionType.ASK_CONFIRM,
             ActionType.SEND_SMS,
@@ -441,6 +443,17 @@ class DirectExecutor(
             verdict = res.getString(BridgeContract.KEY_VERDICT) ?: BridgeContract.VERDICT_ERROR,
             detail = res.getString(BridgeContract.KEY_DETAIL)
         )
+    }
+
+    /** MG4-360's own broadcast; its manifest receiver answers even when the app is not running. */
+    private fun set360OemExclusive(a: Action): ActionResult {
+        val pkg = "com.drivehub.kamera"
+        runCatching { context.packageManager.getPackageInfo(pkg, 0) }.getOrNull()
+            ?: return ActionResult(a.type, false, BridgeContract.VERDICT_UNSUPPORTED, "app not found: $pkg")
+        context.sendBroadcast(
+            Intent("$pkg.action.SET_OEM_EXCLUSIVE").setPackage(pkg).putExtra("enabled", a.flag)
+        )
+        return ActionResult(a.type, true, BridgeContract.VERDICT_ALLOWED, "exclusive=${a.flag}")
     }
 
     private fun launchApp(a: Action): ActionResult {

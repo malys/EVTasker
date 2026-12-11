@@ -6,6 +6,14 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [2.26.0] - 2026-12-11
+
+### Added
+
+- **MG4-360's OEM takeover as an action.** *Take the cameras from the OEM 360 (MG4-360)*, on or
+  off: the same as MG4-360's "Allow OEM" switch, inverted. Offered only when MG4-360 is
+  installed. EVHardware 1.24.0.
+
 ## [2.25.1] - 2026-12-05
 
 ### Fixed
