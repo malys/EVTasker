@@ -300,6 +300,8 @@ object Diagnostics {
         // Resolving the target package is a per-rule matter, not a per-action one: the
         // executor checks the package the rule names, which this screen does not know.
         ActionType.LAUNCH_APP -> Reason.NONE
+        // Local broadcast to MG4-360; the picker hides it when that app is absent.
+        ActionType.SET_360_OEM_EXCLUSIVE -> Reason.NONE
         ActionType.SHOW_NOTIFICATION ->
             if (caps.notificationsEnabled) Reason.NONE else Reason.NOTIFICATIONS_OFF
         ActionType.SPEAK_TEXT ->
