@@ -306,6 +306,10 @@ class DirectExecutor(
         if (band != null && (band == SaicRadio.BAND_DAB || a.text.isBlank())) return selectRadioBand(a, band)
         val station = RadioFrequency.parse(a.text, band)
             ?: return ActionResult(a.type, false, BridgeContract.VERDICT_UNSUPPORTED, "not a frequency: ${a.text}")
+        if (SaicRadio.usesMg4Radio) return ActionResult(
+            a.type, false, BridgeContract.VERDICT_UNSUPPORTED,
+            "MG4Radio has no frequency command — use a band or next/previous favourite"
+        )
         val ok = SaicRadio.tune(station.band, station.frequencyKhz, andPlay = a.flag)
         return ActionResult(
             a.type,
