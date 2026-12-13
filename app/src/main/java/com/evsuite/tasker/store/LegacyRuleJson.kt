@@ -1,5 +1,6 @@
 package com.evsuite.tasker.store
 
+import com.evsuite.hardware.catalog.Camera360Command
 import com.evsuite.hardware.catalog.VehicleEnums
 import com.evsuite.hardware.catalog.WeatherConditions
 import com.google.gson.JsonElement
@@ -97,6 +98,7 @@ internal object LegacyRuleJson {
                 }
                 if (type in GLASS_ACTIONS && rewriteGlassNumber(obj)) changed = true
                 if (type == "WEATHER_NOW" && rewriteWeatherPhrase(obj)) changed = true
+                if (type == "SET_360_OEM_EXCLUSIVE" && rewrite360Takeover(obj)) changed = true
                 obj.entrySet().forEach { changed = rewrite(it.value) || changed }
             }
         }
@@ -135,6 +137,21 @@ internal object LegacyRuleJson {
         val state = WeatherConditions.classify(phrase) ?: return false
         obj.add("number", JsonPrimitive(state))
         obj.add("text", JsonPrimitive(""))
+        return true
+    }
+
+    /**
+     * @return true when a 2.26.0 takeover switch became a [Camera360Command].
+     *
+     * That action stored its on/off in the flag and left the number at 0, which no command
+     * uses, so a rule already carrying a command is left alone and the pass stays idempotent.
+     */
+    private fun rewrite360Takeover(obj: com.google.gson.JsonObject): Boolean {
+        val number = obj.get("number")?.takeIf { it.isJsonPrimitive }?.asJsonPrimitive
+            ?.takeIf { it.isNumber }?.asInt ?: 0
+        if (number != 0) return false
+        val flag = obj.get("flag")?.takeIf { it.isJsonPrimitive }?.asBoolean ?: true
+        obj.add("number", JsonPrimitive(Camera360Command.fromLegacy(0, flag)))
         return true
     }
 }
