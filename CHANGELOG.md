@@ -6,13 +6,15 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [2.27.0] - 2026-12-13
+
 ### Changed
 
 - **MG4-360 camera action.** The takeover action becomes *MG4-360 camera*, with a choice: OEM
   360 takeover on / off, digital rear-view mirror on / off, cluster rear view normal / wide,
   dashcam continuous recording start / stop, release / resume the cameras, save a dashcam
   event, take a parking snapshot. Each one is MG4-360's own broadcast; nothing is written to
-  the car. Rules saved by 2.26.0 keep their on/off meaning.
+  the car. Rules saved by 2.26.0 keep their on/off meaning. EVHardware 1.25.0.
 
 ## [2.26.0] - 2026-12-11
 
