@@ -32,6 +32,7 @@ import com.evsuite.tasker.engine.ActionExecutor
 import com.evsuite.tasker.model.Action
 import com.evsuite.tasker.model.ActionResult
 import com.evsuite.hardware.catalog.ActionType
+import com.evsuite.hardware.catalog.Camera360Command
 import com.evsuite.hardware.catalog.MediaCommand
 import com.evsuite.hardware.catalog.VehicleEnums
 import com.evsuite.tasker.store.DriverStore
@@ -445,17 +446,19 @@ class DirectExecutor(
         )
     }
 
-    /** MG4-360's own broadcast; its manifest receiver answers even when the app is not running. */
+    /** MG4-360's own broadcasts; its manifest receivers answer even when the app is not running. */
     private fun set360OemExclusive(a: Action): ActionResult {
-        val pkg = "com.drivehub.kamera"
+        val pkg = Camera360Broadcast.PACKAGE
         runCatching { context.packageManager.getPackageInfo(pkg, 0) }.getOrNull()
             ?: return ActionResult(a.type, false, BridgeContract.VERDICT_UNSUPPORTED, "app not found: $pkg")
-        context.sendBroadcast(
-            Intent("$pkg.action.SET_OEM_EXCLUSIVE").setPackage(pkg).putExtra("enabled", a.flag)
-        )
-        return ActionResult(a.type, true, BridgeContract.VERDICT_ALLOWED, "exclusive=${a.flag}")
+        val command = Camera360Command.fromLegacy(a.number, a.flag)
+        val b = Camera360Broadcast.of(command)
+            ?: return ActionResult(a.type, false, BridgeContract.VERDICT_ERROR, "unknown 360 command $command")
+        val intent = Intent(b.action).setPackage(pkg)
+        if (b.extra != null) intent.putExtra(b.extra, b.value)
+        context.sendBroadcast(intent)
+        return ActionResult(a.type, true, BridgeContract.VERDICT_ALLOWED, b.describe())
     }
-
     private fun launchApp(a: Action): ActionResult {
         val intent = context.packageManager.getLaunchIntentForPackage(a.text)
             ?: return ActionResult(a.type, false, BridgeContract.VERDICT_UNSUPPORTED, "app not found: ${a.text}")
