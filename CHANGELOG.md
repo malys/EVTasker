@@ -6,12 +6,14 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [2.28.0] - 2026-12-13
+
 ### Changed
 
 - **Radio actions follow MG4Radio.** When MG4Radio is installed, play, pause, play/pause,
   next/previous station (its favourites), the band choice of *Tune radio* and *Open radio
   screen* drive MG4Radio instead of the stock radio. A frequency cannot be tuned through
-  MG4Radio: such a rule is reported as unsupported rather than changing the stock tuner.
+  MG4Radio: such a rule is reported as unsupported rather than changing the stock tuner. EVHardware 1.26.0.
 
 ## [2.27.0] - 2026-12-13
 
