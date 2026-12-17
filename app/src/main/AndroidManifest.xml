@@ -56,7 +56,9 @@
     <!-- Turns Radio Dash (com.saicmotor.radio) on or off for the "Radio Dash" action, and only
          that package. Signature-level: the platform signature grants it; without it the action
          reports an error and nothing else changes. -->
-    <uses-permission android:name="android.permission.CHANGE_COMPONENT_ENABLED_STATE" />
+    <uses-permission
+        android:name="android.permission.CHANGE_COMPONENT_ENABLED_STATE"
+        tools:ignore="ProtectedPermissions" />
     <!-- Reads how much data the head unit's own connection has carried, for the two "data
          used" conditions. Android's counters, the ones the Settings screen shows; nothing is
          attributed to an app and nothing leaves the car. Signature-level, so without it those
