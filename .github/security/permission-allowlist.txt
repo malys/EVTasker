@@ -55,6 +55,7 @@ android.permission.BLUETOOTH_PRIVILEGED
 # Switching the radio itself on or off — the "Bluetooth" action, and nothing else. It
 # scans for nothing and pairs with nothing; without it that one action reports unsupported.
 android.permission.BLUETOOTH_ADMIN
+android.permission.CHANGE_COMPONENT_ENABLED_STATE
 
 # --- Wi-Fi ---
 # The "Wi-Fi network" condition reads the name of the network the head unit is joined to and

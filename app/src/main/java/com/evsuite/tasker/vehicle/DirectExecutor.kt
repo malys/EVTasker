@@ -121,6 +121,7 @@ class DirectExecutor(
         ActionType.SET_WIFI          -> setWifi(action)
         ActionType.SET_DRIVER        -> setDriver(action)
         ActionType.SET_360_OEM_EXCLUSIVE -> set360OemExclusive(action)
+        ActionType.SET_RADIO_DASH_ENABLED -> setRadioDashEnabled(action)
         ActionType.TUNE_RADIO        -> tuneRadio(action)
         ActionType.RADIO_PLAY_PAUSE  -> radioPlayPause(action)
         ActionType.CALL_NUMBER,
@@ -253,6 +254,7 @@ class DirectExecutor(
             ActionType.SPEAK_TEXT,
             ActionType.NAVIGATE_TO,
             ActionType.SET_360_OEM_EXCLUSIVE,
+            ActionType.SET_RADIO_DASH_ENABLED,
             ActionType.WEBHOOK,
             ActionType.ASK_CONFIRM,
             ActionType.SEND_SMS,
@@ -463,6 +465,28 @@ class DirectExecutor(
         context.sendBroadcast(intent)
         return ActionResult(a.type, true, BridgeContract.VERDICT_ALLOWED, b.describe())
     }
+    /**
+     * Radio Dash on or off as an installed app. The package is fixed here, never read from the
+     * rule, and only the application's own enabled state is changed: the stock radio
+     * components are not touched. Idempotent, so a rule re-run at every ignition writes once.
+     */
+    private fun setRadioDashEnabled(a: Action): ActionResult {
+        val pkg = RadioDashApp.PACKAGE
+        val pm = context.packageManager
+        val info = runCatching { pm.getApplicationInfo(pkg, 0) }.getOrNull()
+            ?: return ActionResult(a.type, false, BridgeContract.VERDICT_UNSUPPORTED, "app not found: $pkg")
+        if (info.enabled == a.flag) {
+            return ActionResult(a.type, true, BridgeContract.VERDICT_ALLOWED, "already ${RadioDashApp.word(a.flag)}")
+        }
+        return try {
+            pm.setApplicationEnabledSetting(pkg, RadioDashApp.state(a.flag), 0)
+            ActionResult(a.type, true, BridgeContract.VERDICT_ALLOWED, RadioDashApp.word(a.flag))
+        } catch (e: Exception) {
+            Log.w("EVTasker.Exec", "setRadioDashEnabled(${a.flag}): ${e.message}")
+            ActionResult(a.type, false, BridgeContract.VERDICT_ERROR, e.message)
+        }
+    }
+
     private fun launchApp(a: Action): ActionResult {
         val intent = context.packageManager.getLaunchIntentForPackage(a.text)
             ?: return ActionResult(a.type, false, BridgeContract.VERDICT_UNSUPPORTED, "app not found: ${a.text}")
