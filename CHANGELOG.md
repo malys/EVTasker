@@ -6,6 +6,16 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [2.29.1] - 2026-12-17
+
+### Fixed
+
+- **Radio Dash on/off never switches the stock radio.** The action now requires Radio Dash's
+  own `radiodash.version` meta-data and reports unsupported otherwise: on SWI69 and SWI165 R11
+  the stock radio has the same package name. On SWI68 the stock radio is a separate app, so a
+  driver profile picks Radio Dash or the stock radio. On SWI69, "off" leaves no radio app.
+  EVHardware 1.27.1.
+
 ## [2.29.0] - 2026-12-17
 
 ### Added
