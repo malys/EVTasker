@@ -6,6 +6,8 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [2.29.0] - 2026-12-17
+
 ### Added
 
 - **Radio Dash on/off action.** Turns Radio Dash (MG4Radio, `com.saicmotor.radio`) on or off as an
