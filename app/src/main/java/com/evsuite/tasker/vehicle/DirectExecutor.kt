@@ -24,6 +24,7 @@ import com.evsuite.hardware.saic.SaicPhone
 import com.evsuite.hardware.saic.SaicMediaPlayer
 import com.evsuite.hardware.saic.NavigationHandoff
 import com.evsuite.hardware.saic.SaicNavGuidance
+import com.evsuite.hardware.saic.Mg4Radio
 import com.evsuite.hardware.saic.SaicRadio
 import com.evsuite.hardware.saic.SaicVehicleControl
 import com.evsuite.tasker.bridge.BridgeContract
@@ -466,15 +467,19 @@ class DirectExecutor(
         return ActionResult(a.type, true, BridgeContract.VERDICT_ALLOWED, b.describe())
     }
     /**
-     * Radio Dash on or off as an installed app. The package is fixed here, never read from the
-     * rule, and only the application's own enabled state is changed: the stock radio
-     * components are not touched. Idempotent, so a rule re-run at every ignition writes once.
+     * Radio Dash on or off as an installed app. The package is fixed, never read from the rule.
+     * The stock radio shares that package name, so the app must carry Radio Dash's own
+     * meta-data: without it nothing is switched and the action reports unsupported. On SWI69
+     * Radio Dash replaces the stock radio, so "off" leaves no radio app at all. Disabling kills
+     * the app. Idempotent, so a rule re-run at every ignition writes once.
      */
     private fun setRadioDashEnabled(a: Action): ActionResult {
-        val pkg = RadioDashApp.PACKAGE
+        val pkg = Mg4Radio.PACKAGE
         val pm = context.packageManager
-        val info = runCatching { pm.getApplicationInfo(pkg, 0) }.getOrNull()
-            ?: return ActionResult(a.type, false, BridgeContract.VERDICT_UNSUPPORTED, "app not found: $pkg")
+        val info = runCatching { pm.getApplicationInfo(pkg, PackageManager.GET_META_DATA) }.getOrNull()
+        if (info == null || !Mg4Radio.isRadioDash(info)) {
+            return ActionResult(a.type, false, BridgeContract.VERDICT_UNSUPPORTED, "Radio Dash not installed")
+        }
         if (info.enabled == a.flag) {
             return ActionResult(a.type, true, BridgeContract.VERDICT_ALLOWED, "already ${RadioDashApp.word(a.flag)}")
         }
