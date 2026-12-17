@@ -6,6 +6,13 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Radio Dash on/off action.** Turns Radio Dash (MG4Radio, `com.saicmotor.radio`) on or off as an
+  installed app, so a rule keyed on the driver (*Set the driver*) can choose it or the stock radio.
+  Only that package is switched; the stock radio is never touched. Adds the signature-level
+  `CHANGE_COMPONENT_ENABLED_STATE` permission.
+
 ## [2.28.0] - 2026-12-13
 
 ### Changed
