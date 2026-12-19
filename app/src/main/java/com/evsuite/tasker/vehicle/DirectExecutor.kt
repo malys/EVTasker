@@ -512,7 +512,7 @@ class DirectExecutor(
     /**
      * Hands the destination to the head unit's navigation.
      *
-     * A point goes to the navigation adapter first — the channel EVChargePilot proved on the
+     * EVChargePilot takes it first when installed. Without it, a point goes to the navigation adapter first — the channel EVChargePilot proved on the
      * car (route taken, guidance started) — and the map is then brought forward. The MG4's
      * map publishes no `geo:` filter, so an address can only open the map through [MapApps]:
      * there is no offline geocoder to turn it into a point, and the destination stays behind.
@@ -521,6 +521,17 @@ class DirectExecutor(
     private fun navigate(a: Action): ActionResult {
         if (a.text.isBlank()) {
             return ActionResult(a.type, false, BridgeContract.VERDICT_UNSUPPORTED, "no destination")
+        }
+        // EVChargePilot installed: it geocodes an address and picks MG4Link or MG4 Navigator,
+        // as its own Navigate button does. Stable channel first.
+        for (pkg in listOf("com.evsuite.chargepilot", "com.evsuite.chargepilot.unstable")) {
+            val request = android.content.Intent("com.evsuite.chargepilot.action.NAVIGATE")
+                .setPackage(pkg)
+                .putExtra("destination", a.text)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (runCatching { context.startActivity(request) }.isSuccess) {
+                return ActionResult(a.type, true, BridgeContract.VERDICT_ALLOWED, "sent to $pkg")
+            }
         }
         val poi = com.evsuite.tasker.engine.ConditionEvaluator.parsePoint(a.text)
             ?.let { (lat, lon) -> NavigationHandoff.poi(lat, lon) }
