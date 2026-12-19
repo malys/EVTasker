@@ -6,6 +6,15 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [2.30.0] - 2026-12-19
+
+### Changed
+
+- **Navigate goes through EVChargePilot when it is installed.** The action sends its
+  destination ("lat,lon" or an address) to EVChargePilot, which geocodes an address and opens
+  MG4Link or MG4 Navigator as its own Navigate button would. Without EVChargePilot, or with a
+  version that does not accept the request, the action works as before.
+
 ## [2.29.1] - 2026-12-17
 
 ### Fixed
