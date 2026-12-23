@@ -6,6 +6,8 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [2.31.0] - 2026-12-23
+
 ### Changed
 
 - **The window actions move the windows one after the other, held, never in one burst
