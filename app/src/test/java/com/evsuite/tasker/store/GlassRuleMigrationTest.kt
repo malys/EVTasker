@@ -39,6 +39,11 @@ class GlassRuleMigrationTest {
         // again. Both states are already valid values and must be left exactly as they are.
         assertEquals(VehicleEnums.WINDOW_OPEN, migratedNumber("SET_WINDOWS", VehicleEnums.WINDOW_OPEN))
         assertEquals(VehicleEnums.WINDOW_CLOSE, migratedNumber("SET_WINDOWS", VehicleEnums.WINDOW_CLOSE))
+        // CR-055: the part-way positions are states too, never commands to rewrite.
+        listOf(VehicleEnums.WINDOW_VENT, VehicleEnums.WINDOW_QUARTER, VehicleEnums.WINDOW_HALF,
+            VehicleEnums.WINDOW_THREE_QUARTERS).forEach {
+            assertEquals(it, migratedNumber("SET_WINDOW_DRIVER", it))
+        }
     }
 
     @Test

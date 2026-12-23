@@ -116,7 +116,9 @@ internal object LegacyRuleJson {
     private fun rewriteGlassNumber(obj: com.google.gson.JsonObject): Boolean {
         val number = obj.get("number")?.takeIf { it.isJsonPrimitive }?.asJsonPrimitive
             ?.takeIf { it.isNumber }?.asInt ?: return false
-        if (number == VehicleEnums.WINDOW_CLOSE || number == VehicleEnums.WINDOW_OPEN) return false
+        // Any state the editor offers is left alone — closed, open and, since CR-055, the
+        // part-way positions (10/25/50/75), which are percents and must not be read as a command.
+        if (VehicleEnums.WINDOW_COMMANDS.any { it.value == number }) return false
         val state = if (number >= OPEN_FROM) VehicleEnums.WINDOW_OPEN else VehicleEnums.WINDOW_CLOSE
         obj.add("number", JsonPrimitive(state))
         return true

@@ -11,7 +11,9 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.evsuite.hardware.GlassCalibration
 import com.evsuite.hardware.GlassEvidence
+import com.evsuite.hardware.GlassMotion
 import com.evsuite.hardware.GlassProbe
 import com.evsuite.hardware.catalog.ActionType
 import com.evsuite.hardware.catalog.ConditionType
@@ -34,6 +36,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.text.DateFormat
 import java.util.Date
 import java.text.DateFormatSymbols
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
 /**
@@ -68,6 +71,7 @@ class DiagnosticFragment : Fragment() {
         binding.exportButton.setOnClickListener { export() }
         binding.checkSupportButton.setOnClickListener { checkSupport() }
         binding.glassProbeButton.setOnClickListener { confirmGlassProbe() }
+        binding.glassCalibrateButton.setOnClickListener { pickGlassCalibration() }
         binding.surfaceBeforeButton.setOnClickListener { captureSurface(before = true) }
         binding.surfaceAfterButton.setOnClickListener { captureSurface(before = false) }
         binding.surfaceAfterButton.isEnabled = SurfaceCaptures.before != null
@@ -131,6 +135,99 @@ class DiagnosticFragment : Fragment() {
         binding.glassProbeButton.setText(
             if (proof == null) R.string.diag_glass_probe else R.string.diag_glass_forget
         )
+
+        // Calibration moves the glass with the probed commands, so it waits for the proof.
+        binding.glassCalibrateButton.isEnabled = proof != null
+        val set = SaicVehicleControl.Window.entries.mapNotNull { w ->
+            GlassCalibration.get(w)?.let { (open, close) ->
+                getString(R.string.diag_glass_calibration_entry, getString(glassName(w)), seconds(open), seconds(close))
+            }
+        }
+        binding.glassCalibrationStatus.text = if (set.isEmpty()) {
+            getString(R.string.diag_glass_calibration_default, seconds(GlassCalibration.DEFAULT_MS))
+        } else {
+            getString(R.string.diag_glass_calibration_set, set.joinToString("; "))
+        }
+    }
+
+    private fun seconds(ms: Long) = "%.1f".format(ms / 1000.0)
+
+    private fun glassName(w: SaicVehicleControl.Window): Int = when (w) {
+        SaicVehicleControl.Window.DRIVER -> com.evsuite.hardware.R.string.act_window_driver
+        SaicVehicleControl.Window.PASSENGER -> com.evsuite.hardware.R.string.act_window_passenger
+        SaicVehicleControl.Window.REAR_LEFT -> com.evsuite.hardware.R.string.act_window_rear_left
+        SaicVehicleControl.Window.REAR_RIGHT -> com.evsuite.hardware.R.string.act_window_rear_right
+    }
+
+    // ── Window travel times (CR-055) ─────────────────────────────────────────
+    //
+    // The driver opens a closed window from here and taps the moment it stops, then the same
+    // for closing. The glass moves only while GlassMotion keeps pulsing, so every way out —
+    // a tap, "Stop", the car moving, 15 s passing, the app dying — stops it where it is.
+
+    private fun pickGlassCalibration() {
+        val windows = SaicVehicleControl.Window.entries
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.diag_glass_cal_pick_title)
+            .setItems(windows.map { getString(glassName(it)) }.toTypedArray()) { _, which ->
+                confirmCalibrationStep(windows[which], open = true)
+            }
+            .setNeutralButton(R.string.diag_glass_cal_reset) { _, _ ->
+                GlassCalibration.clear(requireContext())
+                showGlass()
+            }
+            .setNegativeButton(R.string.editor_cancel, null)
+            .show()
+    }
+
+    private fun confirmCalibrationStep(w: SaicVehicleControl.Window, open: Boolean) {
+        val name = getString(glassName(w))
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(getString(if (open) R.string.diag_glass_cal_open_title else R.string.diag_glass_cal_close_title, name))
+            .setMessage(if (open) R.string.diag_glass_cal_open_msg else R.string.diag_glass_cal_close_msg)
+            .setNegativeButton(R.string.editor_cancel, null)
+            .setPositiveButton(R.string.diag_glass_cal_start) { _, _ -> runCalibrationStep(w, open) }
+            .show()
+    }
+
+    private fun runCalibrationStep(w: SaicVehicleControl.Window, open: Boolean) {
+        val appCtx = requireContext().applicationContext
+        val reached = AtomicBoolean(false)
+        val aborted = AtomicBoolean(false)
+        val running = MaterialAlertDialogBuilder(requireContext())
+            .setMessage(if (open) R.string.diag_glass_cal_running_open else R.string.diag_glass_cal_running_close)
+            .setCancelable(false)
+            .setPositiveButton(if (open) R.string.diag_glass_cal_stop_open else R.string.diag_glass_cal_stop_close) { _, _ ->
+                reached.set(true)
+            }
+            .setNegativeButton(R.string.diag_glass_cal_abort) { _, _ -> aborted.set(true) }
+            .show()
+        thread(name = "mg4-tasker-glass-calibration") {
+            val ms = GlassMotion.measure(w, open) { reached.get() || aborted.get() }
+            val recorded = ms != null && reached.get() && !aborted.get()
+            if (recorded) GlassCalibration.record(appCtx, w, open, ms!!)
+            Handler(Looper.getMainLooper()).post {
+                // Still up when the move ended on its own: the gate refused or 15 s passed.
+                runCatching { if (running.isShowing) running.dismiss() }
+                if (_binding == null) return@post
+                showGlass()
+                when {
+                    aborted.get() -> Unit
+                    !recorded -> MaterialAlertDialogBuilder(requireContext())
+                        .setMessage(R.string.diag_glass_cal_failed)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show()
+                    open -> confirmCalibrationStep(w, open = false)
+                    else -> {
+                        val (o, c) = GlassCalibration.get(w) ?: return@post
+                        MaterialAlertDialogBuilder(requireContext())
+                            .setMessage(getString(R.string.diag_glass_cal_done, getString(glassName(w)), seconds(o), seconds(c)))
+                            .setPositiveButton(android.R.string.ok, null)
+                            .show()
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -156,8 +253,8 @@ class DiagnosticFragment : Fragment() {
         binding.glassStatus.setText(R.string.diag_glass_running)
         binding.glassProbeButton.isEnabled = false
         val appCtx = requireContext().applicationContext
-        // Eight commands, three seconds of travel each, twice: a minute of blocking work that
-        // has no business anywhere near the main thread.
+        // Two commands, a few seconds of travel each, twice: blocking work that has no
+        // business anywhere near the main thread.
         thread(name = "mg4-tasker-glass-probe") {
             val result = GlassProbe.run(SaicVehicleControl.Window.DRIVER)
             if (result.proven) {

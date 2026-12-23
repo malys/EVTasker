@@ -6,6 +6,23 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **The window actions move the windows one after the other, held, never in one burst
+  (CR-055).** Each window starts about a quarter of a second after the previous one. A car
+  sent four windows in one burst drops some of them. The driver's window stops when its
+  sensor reads the target. The other three go by their travel time. The standstill check
+  runs before every pulse. If the car moves, every window stops where it is.
+- **Part-way positions:** vent (10 %), 25 %, half and 75 %. They are exact on the driver's
+  window. The other three are approximate, because they are moved by time.
+- **The window probe tries only the commands a STOP can end.** A proof recorded by an older
+  version that names an auto move is ignored. Run "Probe the windows" again.
+
+### Added
+
+- **Window travel times in the diagnostic.** Open a closed window and tap when it stops,
+  then close it and tap again. A window that stops short of closed is fixed this way.
+
 ## [2.30.0] - 2026-12-19
 
 ### Changed
