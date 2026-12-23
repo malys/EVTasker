@@ -11,7 +11,7 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import com.evsuite.hardware.FirmwareInfo
 import com.evsuite.hardware.FirmwareSupport
-import com.evsuite.hardware.GlassEvidence
+import com.evsuite.hardware.GlassMotion
 import com.evsuite.hardware.EVHardware
 import com.evsuite.hardware.effectProven
 import com.evsuite.hardware.VehicleWriteGate
@@ -211,23 +211,15 @@ class DirectExecutor(
             ActionType.SET_FAN_LEVEL        -> SaicClimate.setFanLevel(i)
             ActionType.SET_FRONT_DEFROST    -> SaicClimate.setFrontDefrost(b)
             ActionType.SET_REAR_DEFROST     -> SaicClimate.setRearDefrost(b)
-            // Glass: the value is a command in 0..7, not a position — see SaicVehicleControl.
-            // A command outside that range is refused there rather than sent to be dropped.
-            // The rule stores a state; the car takes a command. glassCommand() is where the
-            // two meet, and it answers null when this car has no proof of which command is
-            // which — which cannot happen here, because effectProven already refused the
-            // action above. Belt and braces: a null reports "no write path" rather than
-            // sending a command nobody established.
-            ActionType.SET_WINDOWS          ->
-                glassCommand(i)?.let { SaicVehicleControl.setAllWindows(it) }
-            ActionType.SET_WINDOW_DRIVER    ->
-                glassCommand(i)?.let { SaicVehicleControl.setWindow(SaicVehicleControl.Window.DRIVER, it) }
-            ActionType.SET_WINDOW_PASSENGER ->
-                glassCommand(i)?.let { SaicVehicleControl.setWindow(SaicVehicleControl.Window.PASSENGER, it) }
-            ActionType.SET_WINDOW_REAR_LEFT ->
-                glassCommand(i)?.let { SaicVehicleControl.setWindow(SaicVehicleControl.Window.REAR_LEFT, it) }
-            ActionType.SET_WINDOW_REAR_RIGHT ->
-                glassCommand(i)?.let { SaicVehicleControl.setWindow(SaicVehicleControl.Window.REAR_RIGHT, it) }
+            // Glass (CR-055): the rule stores a state — closed, open or a part-way percent — and
+            // GlassMotion turns it into held moves with the commands this car was probed with.
+            // effectProven already refused the action when there is no proof; glassMove still
+            // reports "no write path" rather than guess if that ever changes.
+            ActionType.SET_WINDOWS          -> glassMove(SaicVehicleControl.Window.entries, i)
+            ActionType.SET_WINDOW_DRIVER    -> glassMove(listOf(SaicVehicleControl.Window.DRIVER), i)
+            ActionType.SET_WINDOW_PASSENGER -> glassMove(listOf(SaicVehicleControl.Window.PASSENGER), i)
+            ActionType.SET_WINDOW_REAR_LEFT -> glassMove(listOf(SaicVehicleControl.Window.REAR_LEFT), i)
+            ActionType.SET_WINDOW_REAR_RIGHT -> glassMove(listOf(SaicVehicleControl.Window.REAR_RIGHT), i)
             ActionType.SET_DOOR_LOCK        -> SaicVehicleControl.setDoorsLocked(b)
             // Energy — vendor charging service.
             ActionType.SET_CHARGE_LIMIT      -> SaicCharging.setChargeLimitPercent(i)
@@ -344,17 +336,20 @@ class DirectExecutor(
     }
 
     /**
-     * Turns the rule's window state into the command this car was observed to obey.
+     * Moves [windows] to the rule's window [state], one after the other (CR-055).
      *
-     * The catalogue deliberately does not know which of the eight commands opens and which
-     * closes: that is a property of the car, recorded by `GlassProbe` into `GlassEvidence`.
-     * Keeping it out of the rule is what lets a rule exported from one car run on another —
-     * and it is what stops a rule asking for "7", a value the service accepts, drops, and
-     * reports as applied.
+     * Blocking for the whole move — up to about 7 s for four windows — on the rule's own
+     * worker thread. The catalogue does not know which command opens: that is a property of
+     * the car, recorded by `GlassProbe` into `GlassEvidence`, so a rule exported from one car
+     * runs on another without carrying its command numbers.
      */
-    private fun glassCommand(state: Int): Int? {
-        val proof = GlassEvidence.proof ?: return null
-        return if (state == VehicleEnums.WINDOW_OPEN) proof.openCommand else proof.closeCommand
+    private fun glassMove(windows: List<SaicVehicleControl.Window>, state: Int): Boolean? {
+        val target = VehicleEnums.windowTargetPercent(state)
+        return when (GlassMotion.moveTo(windows.associateWith { target })) {
+            GlassMotion.Verdict.DONE -> true
+            GlassMotion.Verdict.REFUSED, GlassMotion.Verdict.FAILED -> false
+            GlassMotion.Verdict.NO_PROOF, GlassMotion.Verdict.NO_PATH -> null
+        }
     }
 
     /**
