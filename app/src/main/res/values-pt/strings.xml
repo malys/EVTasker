@@ -165,6 +165,7 @@
     <string name="history_trigger_ignition_off">Desligar do veículo</string>
     <string name="history_trigger_park">Mudança para P</string>
     <string name="history_trigger_location">Localização atingida</string>
+    <string name="history_trigger_drive_time">Duração da viagem atingida</string>
     <string name="history_trigger_deferred">Aplicado em paragem</string>
     <string name="history_no_bridge">A camada do veículo não estava pronta — nenhuma regra pôde ser aplicada.</string>
     <string name="history_clock_unset">Relógio ainda não acertado</string>
@@ -347,6 +348,8 @@
     <string name="editor_trigger_off">Ao desligar</string>
     <string name="editor_trigger_location">Localização</string>
     <string name="editor_location_trigger_rules">Uma regra de localização precisa de uma condição «perto de um local» e não pode fazer perguntas nem abrir o seletor de perfil: executa-se em andamento.</string>
+    <string name="editor_trigger_drive_time">Duração da viagem</string>
+    <string name="editor_drive_time_trigger_rules">Uma regra de duração da viagem precisa de uma condição «duração da viagem» e não pode fazer perguntas nem abrir o seletor de perfil: executa-se em andamento.</string>
     <string name="editor_move_up">Subir</string>
     <string name="editor_move_down">Descer</string>
     <string name="editor_delay_budget">As esperas desta regra somam mais de %1$d segundos. Reduza-as: as ações seguintes seriam executadas muito depois do evento do veículo.</string>

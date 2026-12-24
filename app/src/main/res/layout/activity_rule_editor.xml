@@ -116,6 +116,13 @@
                     android:layout_height="wrap_content"
                     android:text="@string/editor_trigger_location" />
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/triggerDriveTime"
+                    style="@style/Widget.EV.Button.Outlined"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/editor_trigger_drive_time" />
+
             </com.google.android.material.button.MaterialButtonToggleGroup>
 
             <!-- THE CASES

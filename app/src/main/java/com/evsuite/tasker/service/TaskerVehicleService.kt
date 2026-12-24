@@ -24,7 +24,7 @@ import com.evsuite.tasker.util.BtDevices
 import com.evsuite.tasker.util.BtMessaging
 import com.evsuite.tasker.util.CarLocation
 import com.evsuite.tasker.util.DriveClock
-import com.evsuite.tasker.util.LocationTriggerDetector
+import com.evsuite.tasker.util.ConditionTriggerDetector
 import com.evsuite.tasker.util.Notifier
 import com.evsuite.tasker.util.ParkTriggerDetector
 import com.evsuite.tasker.vehicle.BtOnboard
@@ -33,7 +33,10 @@ import com.evsuite.tasker.vehicle.DeferredWrites
 import com.evsuite.tasker.vehicle.ProfileBridge
 import com.evsuite.tasker.vehicle.RuleCycle
 import com.evsuite.tasker.vehicle.VendorServices
+import com.evsuite.hardware.catalog.ConditionType
+import com.evsuite.hardware.catalog.SnapshotKeys
 import com.evsuite.hardware.catalog.ValueKind
+import com.evsuite.tasker.model.Snapshot
 import com.evsuite.tasker.store.RuleStore
 import kotlin.concurrent.thread
 
@@ -114,7 +117,8 @@ class TaskerVehicleService : Service() {
     private var lastTrigger: RuleTrigger? = null
 
     private val parkTrigger = ParkTriggerDetector()
-    private val locationTrigger = LocationTriggerDetector()
+    private val locationTrigger = ConditionTriggerDetector(ConditionType.LOCATION_WITHIN)
+    private val driveTimeTrigger = ConditionTriggerDetector(ConditionType.DRIVE_DURATION)
 
     /** Stops an in-flight park sample from scheduling itself again after ignition-off. */
     @Volatile
@@ -147,16 +151,27 @@ class TaskerVehicleService : Service() {
         }
     }
 
-    /** Shares the park sampler's lifecycle and thread: RUN only, detector reset at each edge. */
+    /**
+     * Shares the park sampler's lifecycle and thread: RUN only, detectors reset at each edge.
+     * Position and drive duration are both conditions that turn true mid-drive, read from
+     * memory (a cached fix, [DriveClock]) with no vehicle binder call, so one loop serves both.
+     */
     private val locationSampler = object : Runnable {
         override fun run() {
             if (!vehicleRunning) return
-            val rules = RuleStore(this@TaskerVehicleService).getAll().filter {
-                it.enabled && !it.hasPhysicalButtonCondition && it.firesOn == RuleTrigger.LOCATION
+            val all = RuleStore(this@TaskerVehicleService).getAll().filter {
+                it.enabled && !it.hasPhysicalButtonCondition
             }
             val fix = CarLocation.lastKnown(applicationContext)
-            for (id in locationTrigger.sample(rules, fix)) {
+            val atPlace = Snapshot(latitude = fix?.latitude, longitude = fix?.longitude)
+            for (id in locationTrigger.sample(all.filter { it.firesOn == RuleTrigger.LOCATION }, atPlace)) {
                 runRulesFor(RuleTrigger.LOCATION, "Position condition turned true", id)
+            }
+            val drive = Snapshot(
+                readings = DriveClock.minutes()?.let { mapOf(SnapshotKeys.KEY_DRIVE_MINUTES to it) }.orEmpty()
+            )
+            for (id in driveTimeTrigger.sample(all.filter { it.firesOn == RuleTrigger.DRIVE_TIME }, drive)) {
+                runRulesFor(RuleTrigger.DRIVE_TIME, "Drive duration condition turned true", id)
             }
             if (vehicleRunning) onboardHandler.postDelayed(this, LOCATION_SAMPLE_MS)
         }
@@ -281,6 +296,7 @@ class TaskerVehicleService : Service() {
         onboardHandler.post {
             parkTrigger.reset()
             locationTrigger.reset()
+            driveTimeTrigger.reset()
             if (vehicleRunning) {
                 parkSampler.run()
                 locationSampler.run()
@@ -297,6 +313,7 @@ class TaskerVehicleService : Service() {
         onboardHandler.post {
             parkTrigger.reset()
             locationTrigger.reset()
+            driveTimeTrigger.reset()
         }
     }
 
@@ -332,6 +349,9 @@ class TaskerVehicleService : Service() {
                 else -> null
             }
             if (trigger != null && trigger != lastTrigger) {
+                // The first transition this process sees may be a car that was already
+                // running when the service restarted: that drive goes on, it does not restart.
+                val firstSeen = lastTrigger == null
                 lastTrigger = trigger
                 // The onboard set is cleared when the next drive starts, not when this one
                 // ends: the IGNITION_OFF rules are precisely the ones that want to know
@@ -339,7 +359,9 @@ class TaskerVehicleService : Service() {
                 if (trigger == RuleTrigger.IGNITION_ON) {
                     // Same transition, no second listener: the drive's clock starts where the
                     // onboard sampling does.
-                    DriveClock.start()
+                    if (!(firstSeen && DriveClock.resume(applicationContext))) {
+                        DriveClock.start(applicationContext)
+                    }
                     BtOnboard.reset()
                     startOnboardSampling()
                 } else {
@@ -347,6 +369,7 @@ class TaskerVehicleService : Service() {
                     // A write queued during the drive belongs to that drive.
                     DeferredWrites.clear()
                     PowerCycleStore.ignitionOff(applicationContext)
+                    DriveClock.end(applicationContext)
                 }
                 runRulesFor(trigger, "Ignition $state")
             }

@@ -241,6 +241,7 @@ object RuleTransfer {
         if (!rule.isComplete()) return Result.Invalid(Reason.MALFORMED)
         if (!rule.buttonAddressingIsSound) return Result.Invalid(Reason.MALFORMED)
         if (!rule.positionTriggerIsSound) return Result.Invalid(Reason.MALFORMED)
+        if (!rule.driveTimeTriggerIsSound) return Result.Invalid(Reason.MALFORMED)
 
         return Result.Ok(listOf(rule))
     }

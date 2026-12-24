@@ -24,8 +24,13 @@ enum class MatchMode { ALL, ANY }
  * [LOCATION] is sampled while the ignition is in RUN: the rule runs once when one of its
  * "near a place" conditions turns true (arriving, or leaving when the condition says "not
  * near"), never repeatedly while the car stays where it is. See [positionTriggerIsSound].
+ *
+ * [DRIVE_TIME] is the same mechanism on a "drive duration" condition: the rule runs once, when
+ * the drive passes the duration it names ("more than 125 min"), and once per drive. Before it
+ * existed a duration could only be tested at a vehicle event — at switch-on, where it is 0.
+ * See [driveTimeTriggerIsSound].
  */
-enum class RuleTrigger { IGNITION_ON, GEAR_PARK, IGNITION_OFF, LOCATION }
+enum class RuleTrigger { IGNITION_ON, GEAR_PARK, IGNITION_OFF, LOCATION, DRIVE_TIME }
 
 /**
  * One configured condition.
@@ -269,10 +274,17 @@ data class Rule(
      * picker in front of the driver is refused, per the suite rule against driver-facing
      * overlays while moving. Refused at save and import, like [buttonAddressingIsSound].
      */
-    val positionTriggerIsSound: Boolean get() = firesOn != RuleTrigger.LOCATION ||
-        hasPhysicalButtonCondition ||
-        (branches.any { b -> b.conditions.any { it.type == ConditionType.LOCATION_WITHIN } } &&
-            (branches.flatMap { it.actions } + otherwise).none { it.type in SCREEN_ACTIONS })
+    val positionTriggerIsSound: Boolean get() =
+        edgeTriggerIsSound(RuleTrigger.LOCATION, ConditionType.LOCATION_WITHIN)
+
+    /** [positionTriggerIsSound] for [RuleTrigger.DRIVE_TIME]: it too runs while driving. */
+    val driveTimeTriggerIsSound: Boolean get() =
+        edgeTriggerIsSound(RuleTrigger.DRIVE_TIME, ConditionType.DRIVE_DURATION)
+
+    private fun edgeTriggerIsSound(trigger: RuleTrigger, type: ConditionType): Boolean =
+        firesOn != trigger || hasPhysicalButtonCondition ||
+            (branches.any { b -> b.conditions.any { it.type == type } } &&
+                (branches.flatMap { it.actions } + otherwise).none { it.type in SCREEN_ACTIONS })
 }
 
 /** Actions that wait for the driver's hands on the screen. */

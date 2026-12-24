@@ -91,6 +91,7 @@ class HistoryFragment : Fragment() {
                     RuleTrigger.GEAR_PARK.name -> R.string.history_trigger_park
                     RuleTrigger.IGNITION_OFF.name -> R.string.history_trigger_ignition_off
                     RuleTrigger.LOCATION.name -> R.string.history_trigger_location
+                    RuleTrigger.DRIVE_TIME.name -> R.string.history_trigger_drive_time
                     RuleCycle.PHYSICAL_BUTTON -> R.string.history_trigger_button
                     else -> R.string.history_trigger_ignition
                 }
