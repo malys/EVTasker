@@ -181,6 +181,7 @@
     <string name="history_trigger_ignition_off">Vehicle switch-off</string>
     <string name="history_trigger_park">Gear shifted to P</string>
     <string name="history_trigger_location">Position reached</string>
+    <string name="history_trigger_drive_time">Drive duration reached</string>
     <string name="history_trigger_button">Physical button</string>
     <string name="history_trigger_deferred">Applied at a standstill</string>
     <string name="history_no_bridge">Vehicle layer was not ready — no rule could be applied.</string>
@@ -364,6 +365,8 @@
     <string name="editor_trigger_off">Vehicle switch-off</string>
     <string name="editor_trigger_location">Near a place</string>
     <string name="editor_location_trigger_rules">A position rule needs a \"near a place\" condition, and cannot ask a question or open the profile picker: it runs while driving.</string>
+    <string name="editor_trigger_drive_time">Drive duration</string>
+    <string name="editor_drive_time_trigger_rules">A drive-duration rule needs a \"drive duration\" condition, and cannot ask a question or open the profile picker: it runs while driving.</string>
     <string name="editor_move_up">Move up</string>
     <string name="editor_move_down">Move down</string>
     <!-- Arrows, not words: the row is narrow and the meaning is the same in every

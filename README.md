@@ -121,6 +121,12 @@ there is no second listener, no extra bind and no polling. At switch-off the car
 down: settings that persist (charge limit, locks) land, and anything the vehicle
 drops with the ignition is reported by the history rather than assumed.
 
+Two triggers fire mid-drive, sampled every 5 s while the ignition is in RUN: **Near a place**
+and **Drive duration**. Each runs its rule once, when its condition turns true — arriving at
+a place, or the drive passing the duration the rule names ("more than 125 min": a break
+reminder). A "drive duration" condition under the start trigger is tested at switch-on, where
+the drive is 0 min long.
+
 The "Test now" button replays the whole path on demand for the **selected rule only**, while
 ignoring its vehicle trigger. A master switch on the Rules screen disables
 automation without deleting rules.

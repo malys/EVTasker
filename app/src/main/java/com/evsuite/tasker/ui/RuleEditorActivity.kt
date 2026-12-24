@@ -106,6 +106,7 @@ class RuleEditorActivity : AppCompatActivity() {
             RuleTrigger.GEAR_PARK -> R.id.triggerGearPark
             RuleTrigger.IGNITION_OFF -> R.id.triggerIgnitionOff
             RuleTrigger.LOCATION -> R.id.triggerLocation
+            RuleTrigger.DRIVE_TIME -> R.id.triggerDriveTime
             else -> R.id.triggerIgnitionOn
         })
 
@@ -278,6 +279,7 @@ class RuleEditorActivity : AppCompatActivity() {
                 R.id.triggerGearPark -> RuleTrigger.GEAR_PARK
                 R.id.triggerIgnitionOff -> RuleTrigger.IGNITION_OFF
                 R.id.triggerLocation -> RuleTrigger.LOCATION
+                R.id.triggerDriveTime -> RuleTrigger.DRIVE_TIME
                 else -> RuleTrigger.IGNITION_ON
             },
             conditions = first.conditions,
@@ -306,6 +308,9 @@ class RuleEditorActivity : AppCompatActivity() {
         // Without a place the trigger never fires; with a question it would ask a moving driver.
         if (!rule.positionTriggerIsSound) {
             toastLong(getString(R.string.editor_location_trigger_rules)); return
+        }
+        if (!rule.driveTimeTriggerIsSound) {
+            toastLong(getString(R.string.editor_drive_time_trigger_rules)); return
         }
         // Said now rather than through a wait cut short in the history after the drive.
         if (rule.totalDelayMs > com.evsuite.tasker.model.DELAY_BUDGET_MS) {

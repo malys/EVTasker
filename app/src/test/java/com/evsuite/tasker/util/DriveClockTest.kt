@@ -44,4 +44,34 @@ class DriveClockTest {
         DriveClock.start(nowMs = 60 * 60_000L)
         assertEquals(0, DriveClock.minutes(nowMs = 60 * 60_000L))
     }
+
+    // ---------- Resume after a service restart ----------
+
+    private val open = DriveClock.Saved(bootCount = 7, startedAtMs = 1_000L, ended = false)
+
+    @Test
+    fun `a restart within the same boot resumes the open drive`() {
+        assertEquals(1_000L, DriveClock.resumable(open, bootCount = 7, nowMs = 60 * 60_000L))
+    }
+
+    @Test
+    fun `a drive from another boot is never resumed`() {
+        assertNull(DriveClock.resumable(open, bootCount = 8, nowMs = 60 * 60_000L))
+    }
+
+    @Test
+    fun `a drive already switched off is never resumed`() {
+        assertNull(DriveClock.resumable(open.copy(ended = true), bootCount = 7, nowMs = 60 * 60_000L))
+    }
+
+    @Test
+    fun `no boot count or no record means a new drive`() {
+        assertNull(DriveClock.resumable(open, bootCount = null, nowMs = 60 * 60_000L))
+        assertNull(DriveClock.resumable(null, bootCount = 7, nowMs = 60 * 60_000L))
+    }
+
+    @Test
+    fun `a start later than the boot clock now is not this boot's`() {
+        assertNull(DriveClock.resumable(open, bootCount = 7, nowMs = 500L))
+    }
 }

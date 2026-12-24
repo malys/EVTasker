@@ -180,6 +180,7 @@ class RulesFragment : Fragment() {
                 com.evsuite.tasker.model.RuleTrigger.GEAR_PARK -> R.string.editor_trigger_park
                 com.evsuite.tasker.model.RuleTrigger.IGNITION_OFF -> R.string.editor_trigger_off
                 com.evsuite.tasker.model.RuleTrigger.LOCATION -> R.string.editor_trigger_location
+                com.evsuite.tasker.model.RuleTrigger.DRIVE_TIME -> R.string.editor_trigger_drive_time
                 else -> R.string.editor_trigger_on
             }
         )

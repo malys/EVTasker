@@ -58,10 +58,15 @@ Gear callbacks are not portable across the supported firmwares, so the P trigger
 `EVHardware.isVehicleInPark()` every 500 ms only while ignition is RUN and fires only on a
 confirmed non-P → P transition. Its first readable sample is a silent baseline, so service
 recreation while already parked never fabricates an event. The position trigger shares that sampling lifecycle (every 5 s, RUN only):
-`LocationTriggerDetector` fires per "near a place" condition on a confirmed false → true edge,
-with the same silent baseline, and `RuleCycle` runs only the rule whose place it was. It runs
-while moving, so `Rule.positionTriggerIsSound` refuses screen-taking actions (question,
-profile picker) at save and import. Physical buttons are conditions
+`ConditionTriggerDetector(LOCATION_WITHIN)` fires per "near a place" condition on a confirmed
+false → true edge, with the same silent baseline, and `RuleCycle` runs only the rule whose place
+it was. The drive-duration trigger (`DRIVE_TIME`) is the same loop and detector on
+`DRIVE_DURATION`: once per drive, when the duration passes the rule's threshold. Both run
+while moving, so `Rule.positionTriggerIsSound` / `driveTimeTriggerIsSound` refuse screen-taking
+actions (question, profile picker) at save and import. `DriveClock` and `DeferredWrites` time on
+`SystemClock.elapsedRealtime`, never the wall clock: the RTC boots at 2019-01-01 and is
+corrected later. `DriveClock` stores its start with `Settings.Global.BOOT_COUNT`, so a service
+restarted mid-drive resumes the drive instead of counting from 0. Physical buttons are conditions
 (never a `RuleTrigger`): a rule containing one is
 addressed by that event and excluded from vehicle-trigger cycles. EVHardware owns the OEM keycode
 catalogue and short/long-press state machine; the app only receives the broadcast and feeds

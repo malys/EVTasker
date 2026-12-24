@@ -6,6 +6,22 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [2.32.0] - 2026-12-24
+
+### Added
+
+- **A "Drive duration" trigger.** A rule can now run during the drive, once, when the drive
+  passes the duration its "drive duration" condition names. "Drive duration > 125 min" then
+  says "time for a break" after 2 h 05 on the road. Under the start trigger the same condition
+  was only tested at switch-on, where the drive is 0 min long. Like the position trigger, it
+  cannot ask a question or open the profile picker, and it fires again only on the next drive.
+
+### Fixed
+
+- **A service restarted mid-drive keeps the drive's duration.** An update or a crash during a
+  drive used to start the count again from 0. The start is now kept for the current boot;
+  a new boot or a switch-off starts a new drive.
+
 ## [2.31.1] - 2026-12-24
 
 ### Fixed

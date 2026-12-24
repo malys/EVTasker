@@ -229,4 +229,18 @@ class RuleTest {
         // Other triggers are not concerned.
         assertTrue(rule(condition, notify).copy(trigger = RuleTrigger.IGNITION_ON).positionTriggerIsSound)
     }
+
+    @Test
+    fun `une regle de duree de trajet exige la condition et refuse les actions a l ecran`() {
+        val long = Condition(ConditionType.DRIVE_DURATION, op = CompareOp.GT, number = 125f)
+        val speak = Action(ActionType.SPEAK_TEXT, text = "pause")
+        fun rule(c: Condition, a: Action) =
+            Rule(name = "pause", trigger = RuleTrigger.DRIVE_TIME, conditions = listOf(c), actions = listOf(a))
+
+        assertTrue(rule(long, speak).driveTimeTriggerIsSound)
+        assertFalse(rule(condition, speak).driveTimeTriggerIsSound)
+        assertFalse(rule(long, Action(ActionType.ASK_CONFIRM, text = "?")).driveTimeTriggerIsSound)
+        assertTrue(rule(long, speak).positionTriggerIsSound)
+        assertTrue(rule(condition, speak).copy(trigger = RuleTrigger.IGNITION_ON).driveTimeTriggerIsSound)
+    }
 }
