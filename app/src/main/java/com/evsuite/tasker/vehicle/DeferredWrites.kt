@@ -1,6 +1,7 @@
 package com.evsuite.tasker.vehicle
 
 import android.content.Context
+import android.os.SystemClock
 import com.evsuite.hardware.AppLogger
 import com.evsuite.hardware.VehicleWriteGate
 import com.evsuite.hardware.catalog.ActionType
@@ -43,6 +44,11 @@ object DeferredWrites {
         val ruleId: String,
         val ruleName: String,
         val action: Action,
+        /**
+         * [SystemClock.elapsedRealtime], never the wall clock: the boot this queue exists for
+         * (car already rolling) is also the one where the RTC still reads 2019-01-01, and the
+         * correction a minute later made every queued write look years old and expire unseen.
+         */
         val queuedAt: Long,
     )
 
@@ -60,7 +66,7 @@ object DeferredWrites {
 
     /** Queues the cycle's MOVING and UNKNOWN_SPEED refusals and starts waiting for a stop. */
     fun offer(context: Context, run: EngineRun, rules: List<Rule>) {
-        val kept = refusalsIn(run, rules, System.currentTimeMillis())
+        val kept = refusalsIn(run, rules, SystemClock.elapsedRealtime())
         if (kept.isEmpty()) return
         synchronized(pending) {
             kept.forEach { pending[it.ruleId to it.action.type] = it }
@@ -148,7 +154,7 @@ object DeferredWrites {
     }
 
     private fun expire() {
-        val cutoff = System.currentTimeMillis() - EXPIRY_MS
+        val cutoff = SystemClock.elapsedRealtime() - EXPIRY_MS
         val dropped = synchronized(pending) {
             val stale = pending.filterValues { it.queuedAt < cutoff }.keys
             stale.forEach { pending.remove(it) }

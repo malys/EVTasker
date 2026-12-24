@@ -6,6 +6,20 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [2.31.1] - 2026-12-24
+
+### Fixed
+
+- **"Driving time" no longer reads years at switch-on.** The head unit starts with its
+  clock on 2019-01-01 and corrects it a few seconds later. A drive that began before the
+  correction was measured from 2019, so a rule such as "driving time > 125 min" fired as
+  soon as the car was switched on. The drive is now timed on the clock that counts since
+  boot, which the correction does not move.
+- **Writes held back while the car was moving are no longer dropped at the first stop.**
+  The same clock correction made every queued write look years old, so it expired before
+  the car stopped. This hit the case the queue exists for: a head unit that boots with the
+  car already rolling.
+
 ## [2.31.0] - 2026-12-23
 
 ### Changed
