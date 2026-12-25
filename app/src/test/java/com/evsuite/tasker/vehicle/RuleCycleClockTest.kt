@@ -4,6 +4,7 @@ import com.evsuite.hardware.catalog.ActionType
 import com.evsuite.hardware.catalog.ConditionType
 import com.evsuite.tasker.model.Action
 import com.evsuite.tasker.model.Branch
+import com.evsuite.tasker.model.CompareOp
 import com.evsuite.tasker.model.Condition
 import com.evsuite.tasker.model.Rule
 import com.evsuite.tasker.vehicle.RuleCycle.Input
@@ -67,6 +68,21 @@ class RuleCycleClockTest {
                 )
             )
         )
+    }
+
+    @Test fun `a weather condition is an input to wait for at boot`() {
+        // 2026-12-24/25: the weather rule was not evaluable at every start, no service bound yet.
+        val sky = Rule(
+            name = "Temps",
+            conditions = listOf(Condition(ConditionType.WEATHER_NOW, op = CompareOp.NE, number = 1f))
+        )
+        assertEquals(setOf(Input.WEATHER), RuleCycle.inputsRead(sky))
+        val elseIfSky = Rule(
+            name = "r",
+            conditions = listOf(Condition(ConditionType.OUTSIDE_TEMP, number = 10f)),
+            elseIf = listOf(Branch(conditions = listOf(Condition(ConditionType.WEATHER_NOW, number = 1f))))
+        )
+        assertEquals(setOf(Input.WEATHER), RuleCycle.inputsRead(elseIfSky))
     }
 
     @Test fun `what every case of the profile rule does runs ahead, and only once`() {

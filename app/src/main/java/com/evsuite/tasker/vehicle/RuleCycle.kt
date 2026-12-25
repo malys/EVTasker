@@ -5,6 +5,7 @@ import com.evsuite.hardware.AppLogger
 import com.evsuite.hardware.EVHardware
 import com.evsuite.hardware.catalog.ActionType
 import com.evsuite.hardware.catalog.ConditionType
+import com.evsuite.hardware.saic.SaicWeather
 import com.evsuite.tasker.engine.RuleEngine
 import com.evsuite.tasker.engine.Variables
 import com.evsuite.tasker.store.HistoryStore
@@ -154,6 +155,13 @@ object RuleCycle {
 
         /** A cold receiver: the gate button found no fix for 20 s after boot (2026-10-16). */
         LOCATION(60_000L),
+
+        /**
+         * The head unit's weather service binds after the ignition cycle at a real boot: on
+         * 2026-12-24 (twice) and 2026-12-25 the weather rule came out not evaluable at every
+         * start, the query finding no service. Waited for until it is bound. A knob.
+         */
+        WEATHER(90_000L),
     }
 
     private const val INPUT_POLL_MS = 2_000L
@@ -351,6 +359,7 @@ object RuleCycle {
                     if (phonePriority(rule).size > 1) listOf(Input.BLUETOOTH, Input.PHONE_PRIORITY)
                     else listOf(Input.BLUETOOTH)
                 it.type == ConditionType.LOCATION_WITHIN -> listOf(Input.LOCATION)
+                it.type == ConditionType.WEATHER_NOW -> listOf(Input.WEATHER)
                 else -> emptyList()
             }
         }
@@ -391,6 +400,7 @@ object RuleCycle {
                 rules.any { higherPhoneMissing(phonePriority(it), linked) }
             }
             Input.LOCATION -> booting && CarLocation.lastKnown(context) == null
+            Input.WEATHER -> booting && !SaicWeather.isAvailable
         }
     }
 
