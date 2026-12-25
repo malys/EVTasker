@@ -6,6 +6,16 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [2.32.1] - 2026-12-25
+
+### Fixed
+
+- **A weather rule runs at switch-on again.** At a real start the head unit's weather
+  service is not ready when the start rules run, so a rule reading the weather ended "not
+  evaluable" at every start (seen on 24 and 25 December) and did nothing. Such a rule now
+  waits for the service, up to 90 s within the first minutes after boot, like a rule that
+  reads the phone or the position.
+
 ## [2.32.0] - 2026-12-24
 
 ### Added
