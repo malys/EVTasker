@@ -6,6 +6,8 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [2.33.0] - 2026-12-29
+
 ### Changed
 
 - **The question screen is readable and answerable at a glance.** The question fills the
