@@ -274,10 +274,10 @@
     <string name="value_place_save">Zu Favoriten hinzufügen</string>
     <string name="value_place_name">Name des Favoriten</string>
     <string name="value_place_empty">Punkt eingeben oder wählen, bevor er gespeichert wird</string>
-    <string name="confirm_title">Bestätigung</string>
     <string name="confirm_yes">Ja</string>
     <string name="confirm_no">Nein</string>
     <string name="confirm_countdown">Ohne Antwort endet die Regel in %1$d s</string>
+    <string name="confirm_countdown_continue">Ohne Antwort läuft die Regel in %1$d s weiter</string>
     <string name="verdict_declined">vom Fahrer abgelehnt</string>
     <string name="value_webhook_url">HTTPS-Webhook-URL</string>
     <string name="value_webhook_method_get">GET</string>

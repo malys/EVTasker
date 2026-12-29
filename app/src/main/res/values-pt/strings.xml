@@ -274,10 +274,10 @@
     <string name="value_place_save">Adicionar aos favoritos</string>
     <string name="value_place_name">Nome do favorito</string>
     <string name="value_place_empty">Introduza ou escolha um ponto antes de o guardar</string>
-    <string name="confirm_title">Confirmação</string>
     <string name="confirm_yes">Sim</string>
     <string name="confirm_no">Não</string>
     <string name="confirm_countdown">Sem resposta, a regra para em %1$d s</string>
+    <string name="confirm_countdown_continue">Sem resposta, a regra continua em %1$d s</string>
     <string name="verdict_declined">recusado pelo condutor</string>
     <string name="value_webhook_url">URL HTTPS do webhook</string>
     <string name="value_webhook_method_get">GET</string>

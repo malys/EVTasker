@@ -80,12 +80,19 @@ object ConfirmPrompt {
     /**
      * Shows [question] and blocks until the driver answers or [timeoutMs] elapses.
      *
+     * [yesOnNoAnswer] only words the countdown; what silence does stays the caller's decision.
+     *
      * One prompt at a time: two rules asking at once would stack two full-screen windows
      * over the driver, and the second answer would be attributed to whichever rule happened
      * to be waiting. A second call while one is open is [Answer.NOT_ASKED] — its rule stops
      * rather than proceeding on someone else's yes, or on a silence nobody was offered.
      */
-    fun ask(context: Context, question: String, timeoutMs: Long = TIMEOUT_MS): Answer {
+    fun ask(
+        context: Context,
+        question: String,
+        timeoutMs: Long = TIMEOUT_MS,
+        yesOnNoAnswer: Boolean = false,
+    ): Answer {
         synchronized(gate) {
             if (waiting) {
                 AppLogger.w(TAG, "another confirmation is already on screen")
@@ -94,7 +101,7 @@ object ConfirmPrompt {
             waiting = true
         }
         return try {
-            context.startActivity(ConfirmActionActivity.intent(context, question, timeoutMs))
+            context.startActivity(ConfirmActionActivity.intent(context, question, timeoutMs, yesOnNoAnswer))
             answers.poll(timeoutMs, TimeUnit.MILLISECONDS) ?: Answer.NO_ANSWER
         } catch (e: Exception) {
             AppLogger.w(TAG, "ask: ${e.message}")

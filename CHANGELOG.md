@@ -6,6 +6,23 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **The question screen is readable and answerable at a glance.** The question fills the
+  middle of the screen in large type that shrinks only when the text is long, and Yes and No
+  are two large buttons across the bottom instead of small ones in the top right corner.
+
+### Fixed
+
+- **The question's countdown tells what silence does.** It always said the rule stops, even
+  when the rule is set to carry on without an answer.
+- **"Radio Dash off" no longer leaves the car without a radio.** Since MG4Radio 1.6.5 its
+  bridge replaces the stock radio on SWI68 and SWI133. The action is then refused, with the
+  reason in the history; turn off "Replace the stock radio" in MG4Radio's settings to use it.
+- **An MG4-360 command the installed build does not know is reported as unsupported.** The
+  takeover command exists only in the project's own build of the camera app; the official one
+  ignored it while the history said "allowed".
+
 ## [2.32.1] - 2026-12-25
 
 ### Fixed

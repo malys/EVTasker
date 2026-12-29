@@ -24,11 +24,13 @@ class ConfirmActionActivity : AppCompatActivity() {
     companion object {
         private const val EXTRA_QUESTION = "question"
         private const val EXTRA_TIMEOUT_MS = "timeoutMs"
+        private const val EXTRA_YES_ON_NO_ANSWER = "yesOnNoAnswer"
 
-        fun intent(context: Context, question: String, timeoutMs: Long): Intent =
+        fun intent(context: Context, question: String, timeoutMs: Long, yesOnNoAnswer: Boolean): Intent =
             Intent(context, ConfirmActionActivity::class.java)
                 .putExtra(EXTRA_QUESTION, question)
                 .putExtra(EXTRA_TIMEOUT_MS, timeoutMs)
+                .putExtra(EXTRA_YES_ON_NO_ANSWER, yesOnNoAnswer)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
     }
 
@@ -52,14 +54,16 @@ class ConfirmActionActivity : AppCompatActivity() {
         binding.confirmYes.setOnClickListener { answer(ConfirmPrompt.Answer.YES) }
 
         val timeoutMs = intent.getLongExtra(EXTRA_TIMEOUT_MS, ConfirmPrompt.TIMEOUT_MS)
+        val countdownText = if (intent.getBooleanExtra(EXTRA_YES_ON_NO_ANSWER, false))
+            R.string.confirm_countdown_continue else R.string.confirm_countdown
         countdown = object : CountDownTimer(timeoutMs, 1_000L) {
             override fun onTick(remainingMs: Long) {
                 binding.confirmCountdown.text =
-                    getString(R.string.confirm_countdown, (remainingMs / 1000L).toInt())
+                    getString(countdownText, (remainingMs / 1000L).toInt())
             }
 
             override fun onFinish() {
-                binding.confirmCountdown.text = getString(R.string.confirm_countdown, 0)
+                binding.confirmCountdown.text = getString(countdownText, 0)
             }
         }.also { it.start() }
     }

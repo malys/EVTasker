@@ -458,6 +458,11 @@ class DirectExecutor(
             ?: return ActionResult(a.type, false, BridgeContract.VERDICT_ERROR, "unknown 360 command $command")
         val intent = Intent(b.action).setPackage(pkg)
         if (b.extra != null) intent.putExtra(b.extra, b.value)
+        // SET_OEM_EXCLUSIVE exists only in the owner's fork, not in jamakr4's 0.9.10: without a
+        // receiver the broadcast is dropped and "allowed" would be a lie.
+        if (context.packageManager.queryBroadcastReceivers(intent, 0).isEmpty()) {
+            return ActionResult(a.type, false, BridgeContract.VERDICT_UNSUPPORTED, "this MG4-360 build has no ${b.describe()}")
+        }
         context.sendBroadcast(intent)
         return ActionResult(a.type, true, BridgeContract.VERDICT_ALLOWED, b.describe())
     }
@@ -467,6 +472,9 @@ class DirectExecutor(
      * meta-data: without it nothing is switched and the action reports unsupported. On SWI69
      * Radio Dash replaces the stock radio, so "off" leaves no radio app at all. Disabling kills
      * the app. Idempotent, so a rule re-run at every ignition writes once.
+     *
+     * Refused where MG4Radio's bridge stands in for the stock radio (SWI68/SWI133, on by default
+     * since 1.6.5): the bridge only relays to Radio Dash, so "off" would leave the car silent.
      */
     private fun setRadioDashEnabled(a: Action): ActionResult {
         val pkg = Mg4Radio.PACKAGE
@@ -477,6 +485,13 @@ class DirectExecutor(
         }
         if (info.enabled == a.flag) {
             return ActionResult(a.type, true, BridgeContract.VERDICT_ALLOWED, "already ${RadioDashApp.word(a.flag)}")
+        }
+        if (!a.flag) {
+            val stock = runCatching { pm.getPackageInfo(RadioDashApp.STOCK_SERVICE, 0) }.getOrNull()
+            if (RadioDashApp.isBridge(stock?.versionName)) return ActionResult(
+                a.type, false, BridgeContract.VERDICT_UNSUPPORTED,
+                "MG4Radio replaces the stock radio: turn that off in MG4Radio's settings first"
+            )
         }
         return try {
             pm.setApplicationEnabledSetting(pkg, RadioDashApp.state(a.flag), 0)
@@ -723,7 +738,7 @@ class DirectExecutor(
         if (a.text.isBlank()) {
             return ActionResult(a.type, false, BridgeContract.VERDICT_UNSUPPORTED, "no question")
         }
-        return when (ConfirmPrompt.ask(context, a.text, ConfirmPrompt.timeoutMsFor(a.number))) {
+        return when (ConfirmPrompt.ask(context, a.text, ConfirmPrompt.timeoutMsFor(a.number), a.yesOnNoAnswer)) {
             ConfirmPrompt.Answer.YES ->
                 ActionResult(a.type, true, BridgeContract.VERDICT_ALLOWED, "confirmed")
             ConfirmPrompt.Answer.NO ->

@@ -22,4 +22,11 @@
     <!-- Keeps editor controls in the driver's central reading cone instead of stretching
          from bezel to bezel on the 12.8-inch landscape display. -->
     <dimen name="value_editor_horizontal_inset">64dp</dimen>
+
+    <!-- The question screen: one sentence and two answers, read and hit at a glance from the
+         driver's seat, so both go past the shared type and touch tokens. The question shrinks
+         from the first size to text_title before it is ever cut. -->
+    <dimen name="confirm_question_text">56sp</dimen>
+    <dimen name="confirm_button_text">40sp</dimen>
+    <dimen name="confirm_button_height">160dp</dimen>
 </resources>

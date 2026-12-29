@@ -32,6 +32,13 @@ class RadioDashAppTest {
     }
 
     @Test
+    fun `the bridge is told from the stock radio service it replaces`() {
+        assertTrue(RadioDashApp.isBridge("radiodash-bridge-2"))
+        assertFalse(RadioDashApp.isBridge("1.0.0"))
+        assertFalse(RadioDashApp.isBridge(null))
+    }
+
+    @Test
     fun `on enables and off disables as a user choice`() {
         assertEquals(PackageManager.COMPONENT_ENABLED_STATE_ENABLED, RadioDashApp.state(true))
         assertEquals(PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER, RadioDashApp.state(false))

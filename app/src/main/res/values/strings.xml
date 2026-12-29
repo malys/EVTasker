@@ -291,10 +291,10 @@
     <string name="value_place_save">Add to favourites</string>
     <string name="value_place_name">Favourite name</string>
     <string name="value_place_empty">Enter or pick a point before saving it</string>
-    <string name="confirm_title">Confirmation</string>
     <string name="confirm_yes">Yes</string>
     <string name="confirm_no">No</string>
     <string name="confirm_countdown">Without an answer, the rule stops in %1$d s</string>
+    <string name="confirm_countdown_continue">Without an answer, the rule continues in %1$d s</string>
     <string name="verdict_declined">declined by the driver</string>
     <string name="value_webhook_url">HTTPS webhook URL</string>
     <string name="value_webhook_method_get">GET</string>
