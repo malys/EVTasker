@@ -6,6 +6,8 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [2.33.1] - 2026-12-31
+
 ### Fixed
 
 - **One press on the gate button sends one order.** While a slow webhook was running, every
