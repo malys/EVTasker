@@ -6,6 +6,17 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **One press on the gate button sends one order.** While a slow webhook was running, every
+  new press was queued and sent afterwards: on 31 December the gate got five orders in 32
+  seconds. A press made while the rule's webhook is still running is now ignored; a press made
+  after it has answered sends a new order.
+- **A webhook that may have arrived is not sent again.** A late answer or an HTTP error was
+  retried up to three times, although the server could already have acted. Only a request that
+  could not be sent at all is retried. The log now says how long a failed webhook took and
+  whether it was sent.
+
 ## [2.33.0] - 2026-12-29
 
 ### Changed

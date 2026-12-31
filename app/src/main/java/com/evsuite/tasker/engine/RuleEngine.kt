@@ -30,9 +30,9 @@ fun interface ActionExecutor {
  *
  * Retries [BridgeContract.VERDICT_ERROR] with exponential backoff ([initialDelayMs], then
  * ×[backoffFactor] each time, up to [maxAttempts] tries): that verdict means a transient
- * IPC/binder hiccup. Every other verdict (moving, unsupported, no bridge) is a deliberate
- * refusal — retrying it would just repeat the same answer. [sleep] is injectable so tests
- * can verify backoff without actually waiting.
+ * IPC/binder hiccup, unless the result is not [ActionResult.retriable]. Every other verdict
+ * (moving, unsupported, no bridge) is a deliberate refusal — retrying it would just repeat the
+ * same answer. [sleep] is injectable so tests can verify backoff without actually waiting.
  */
 class RuleEngine(
     private val executor: ActionExecutor,
@@ -204,7 +204,7 @@ class RuleEngine(
         var delay = initialDelayMs
         var attempt = 1
         var result = executor.execute(action)
-        while (result.verdict == BridgeContract.VERDICT_ERROR && attempt < maxAttempts) {
+        while (result.verdict == BridgeContract.VERDICT_ERROR && result.retriable && attempt < maxAttempts) {
             sleep(delay)
             delay = (delay * backoffFactor).toLong()
             attempt++

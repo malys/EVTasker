@@ -7,11 +7,13 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.wifi.WifiManager
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.evsuite.hardware.FirmwareInfo
 import com.evsuite.hardware.FirmwareSupport
 import com.evsuite.hardware.GlassMotion
+import com.evsuite.hardware.AppLogger
 import com.evsuite.hardware.EVHardware
 import com.evsuite.hardware.effectProven
 import com.evsuite.hardware.VehicleWriteGate
@@ -683,16 +685,30 @@ class DirectExecutor(
         }
     }
 
+    /**
+     * Retried only when the request never left the car. A gate that got the order and answered
+     * late would take the second one as a second order (2026-12-31).
+     */
     private fun webhook(a: Action, method: String): ActionResult {
         if (a.text.isBlank()) {
             return ActionResult(a.type, false, BridgeContract.VERDICT_UNSUPPORTED, "no URL")
         }
+        val startedAt = SystemClock.elapsedRealtime()
         val response = WebhookClient.call(method, a.text, a.payload)
+        if (!response.ok) {
+            // Class or HTTP code only: the message may name the owner's server.
+            AppLogger.w(
+                "EVTasker.Webhook",
+                "failed after ${SystemClock.elapsedRealtime() - startedAt} ms — " +
+                    "${response.detail.substringBefore(':')}, ${if (response.unsent) "not sent" else "maybe sent"}"
+            )
+        }
         return ActionResult(
             a.type,
             response.ok,
             if (response.ok) BridgeContract.VERDICT_ALLOWED else BridgeContract.VERDICT_ERROR,
-            response.detail
+            response.detail,
+            retriable = response.unsent
         )
     }
 

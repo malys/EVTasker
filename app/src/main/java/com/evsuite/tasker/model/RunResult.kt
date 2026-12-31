@@ -36,7 +36,9 @@ data class ActionResult(
     val verdict: String,
     val detail: String? = null,
     /** How many tries this took. >1 means the earlier ones hit a transient ERROR and were retried. */
-    val attempts: Int = 1
+    val attempts: Int = 1,
+    /** False when a new try could deliver twice what already left the car. Not kept in the history. */
+    @Transient val retriable: Boolean = true
 )
 
 /** [RuleRun.firedBranch] for the rule's own conditions — the "if". */

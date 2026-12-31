@@ -464,8 +464,9 @@ class TaskerVehicleService : Service() {
         }
 
     private fun runButtonCycle(event: PhysicalButtonEventDecoder.Event) {
+        val pressedAt = SystemClock.elapsedRealtime()
         thread(name = "mg4-tasker-button-cycle") {
-            RuleCycle.run(this, RuleCycle.PHYSICAL_BUTTON, event.readings())
+            RuleCycle.run(this, RuleCycle.PHYSICAL_BUTTON, event.readings(), pressedAt = pressedAt)
         }
     }
 
