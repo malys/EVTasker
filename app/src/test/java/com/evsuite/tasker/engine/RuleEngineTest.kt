@@ -219,6 +219,22 @@ class RuleEngineTest {
     }
 
     @Test
+    fun `une erreur qui a pu aboutir n est pas retentee`() {
+        var calls = 0
+        val executor = ActionExecutor { action ->
+            calls++
+            ActionResult(action.type, false, BridgeContract.VERDICT_ERROR, "SocketTimeoutException", retriable = false)
+        }
+        val result = run(
+            rule(conditions = arrayOf(Condition(ConditionType.IN_PARK, flag = true))),
+            Snapshot(readings = mapOf(BridgeContract.KEY_IN_PARK to true)),
+            executor
+        )
+        assertEquals(1, calls)
+        assertEquals(RuleStatus.FAILED, result.status)
+    }
+
+    @Test
     fun `une erreur transitoire est retentee avec un delai croissant puis reussit`() {
         val executor = FlakyExecutor(failures = 2)
         val sleeps = mutableListOf<Long>()

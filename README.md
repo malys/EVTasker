@@ -472,7 +472,9 @@ nothing on the firmware establishes — see the glass paragraph above.
 Navigation is the exception with no vendor API — `NAVIGATE_TO` uses the standard `geo:`
 intent, then `google.navigation:`, and reports honestly when the head unit has neither.
 Its destination can be either `latitude,longitude` or a place name/address. HTTPS webhooks
-are available as GET and POST actions; POST accepts an optional JSON body.
+are available as GET and POST actions; POST accepts an optional JSON body. A webhook is sent
+again only when no connection could be made, and pressing the button again while it runs does
+not send a second one: a gate must get one order.
 
 Both the **near a place** condition and the **Navigate to** action take their point the same
 way: type it, take the car's current position, open the map, or pick a **saved place**. Saved

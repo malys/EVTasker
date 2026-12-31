@@ -187,6 +187,9 @@ object RuleCycle {
     /** Held cycles, so a button pressed four times while the GPS warms up fires once. */
     private val waiting = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
+    /** When the last webhook of each rule that may have reached its server ended. Under [run]'s lock. */
+    private val webhookEnded = HashMap<String, Long>()
+
     // A P cycle can still be closing glass when ignition-off arrives. Keep whole cycles,
     // not just individual writes, atomic against every other trigger.
     @Synchronized
@@ -196,7 +199,9 @@ object RuleCycle {
         eventReadings: Map<String, Any> = emptyMap(),
         ruleId: String? = null,
         /** The rules held back by [waitForInputs], run once it is over. */
-        waited: Set<String>? = null
+        waited: Set<String>? = null,
+        /** When the button was pressed, on the boot clock: a press can wait here for the lock. */
+        pressedAt: Long? = null
     ) {
         // A variable not kept lasts one ignition. Here rather than in the service so the held
         // re-run of the same ignition ([waited]) does not wipe what its first pass set.
@@ -226,6 +231,16 @@ object RuleCycle {
         if (rules.isEmpty()) {
             AppLogger.i(TAG, "no rules for $trigger (${all.size} total) — skipped")
             return
+        }
+        if (pressedAt != null) {
+            // Pressed again while the order was on its way: the same request, not a second one.
+            // On 2026-12-31 a slow gate webhook got every press queued behind it, five orders in 32 s.
+            val (repeated, fresh) = rules.partition { pressedAt < (webhookEnded[it.id] ?: 0L) }
+            if (repeated.isNotEmpty()) {
+                AppLogger.i(TAG, "pressed while the webhook was running — ${repeated.size} $trigger rule(s) not repeated")
+            }
+            rules = fresh
+            if (rules.isEmpty()) return
         }
         // A manual test answers now, inputs or not: the user is looking at the result.
         if (trigger != MANUAL && waited == null) {
@@ -322,6 +337,11 @@ object RuleCycle {
                     if (trigger != MANUAL) VariableStore.set(context, name, value, keep)
                 }
             ).run(rules, snapshot, trigger, System.currentTimeMillis())
+            for (run in result.ruleRuns) {
+                if (run.actionResults.any { it.actionType == ActionType.WEBHOOK && (it.ok || !it.retriable) }) {
+                    webhookEnded[run.ruleId] = SystemClock.elapsedRealtime()
+                }
+            }
             HistoryStore(context).append(result)
             // A write refused because the car was moving is tried once at the next standstill
             // of the same drive (owner decision, 2026-10-18); see [DeferredWrites].
