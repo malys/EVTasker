@@ -38,7 +38,7 @@ class RuleCycleClockTest {
     @Test fun `a phone or a place read at boot is an input to wait for`() {
         val profile = Rule(
             name = "Profil",
-            conditions = listOf(Condition(ConditionType.BT_DEVICE_CONNECTED, text = "88:46:04:6F:D1:6A")),
+            conditions = listOf(Condition(ConditionType.BT_DEVICE_CONNECTED, text = "00:11:22:33:44:66")),
             elseIf = listOf(Branch(conditions = listOf(Condition(ConditionType.BT_DEVICE_HANDSFREE)))),
         )
         val gate = Rule(
@@ -51,7 +51,7 @@ class RuleCycleClockTest {
         assertEquals(setOf(Input.BLUETOOTH), RuleCycle.inputsRead(profile))
         // Two named phones: the ranking is an input too (CP-100).
         val twoPhones = profile.copy(
-            elseIf = listOf(Branch(conditions = listOf(Condition(ConditionType.BT_DEVICE_HANDSFREE, text = "a4:e2:87:cf:72:3b")))),
+            elseIf = listOf(Branch(conditions = listOf(Condition(ConditionType.BT_DEVICE_HANDSFREE, text = "00:11:22:33:44:55")))),
         )
         assertEquals(setOf(Input.BLUETOOTH, Input.PHONE_PRIORITY), RuleCycle.inputsRead(twoPhones))
         assertEquals(setOf(Input.LOCATION), RuleCycle.inputsRead(gate))
@@ -116,7 +116,7 @@ class RuleCycleClockTest {
     }
 
     @Test fun `phones rank by the rule's cases, and only a lower phone alone waits for a higher one`() {
-        val cris = "88:46:04:6F:D1:6A"
+        val cris = "00:11:22:33:44:66"
         val syl = "A4:E2:87:CF:72:3B"
         val rule = Rule(
             name = "Profil",
@@ -139,7 +139,7 @@ class RuleCycleClockTest {
     }
 
     @Test fun `a late phone ends the wait only when the rule names it`() {
-        val named = listOf("88:46:04:6F:D1:6A", "A4:E2:87:CF:72:3B")
+        val named = listOf("00:11:22:33:44:66", "A4:E2:87:CF:72:3B")
         assertTrue(RuleCycle.phoneAbsent(named, emptySet()))
         assertTrue(RuleCycle.phoneAbsent(named, setOf("00:11:22:33:44:55")))
         assertFalse(RuleCycle.phoneAbsent(named, setOf("A4:E2:87:CF:72:3B")))

@@ -7,7 +7,7 @@ import org.junit.Test
 class BtLinkLogTest {
 
     @Test fun `an address loses its device half`() {
-        assertEquals("A4:E2:87:XX:XX:XX", TaskerVehicleService.maskMac("A4:E2:87:CF:72:3B"))
+        assertEquals("00:11:22:XX:XX:XX", TaskerVehicleService.maskMac("00:11:22:33:44:55"))
         assertEquals("?", TaskerVehicleService.maskMac("garbage"))
     }
 }
